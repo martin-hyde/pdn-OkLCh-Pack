@@ -4,13 +4,15 @@ By **MartinHyde**. Part of [OkLCh Pack](../README.md).
 
 **Adjustments → okCurves** for paint.net 5.2 or newer on Windows x64.
 
-Perceptual curves in Oklab and Oklch, with Bézier and linear interpolation, a pencil tool, and user presets. This is a **0.5.2 preview build**.
+Perceptual curves in Oklab and Oklch, with Bézier and linear interpolation, a pencil tool, and user presets. Included in **OkLCh Pack 1.0.0**.
 
 ## Install
 
-Close paint.net, extract `okCurves-v0.5.2-win-x64.7z`, and copy the `okCurves` folder into paint.net's `Effects` folder, usually `C:\Program Files\paint.net\Effects`. Restart paint.net and open **Adjustments → okCurves**. The only runtime file is `okCurves.dll`; no SDK or separate dependencies are required.
-
-Version 0.5.2 adds a live result histogram alongside the source distribution. It also includes the 0.5.1 fix for a crash when dismissing the preset options menu.
+Download `OkLCh-Pack-v1.0.0-win-x64.7z`, close paint.net, and extract the archive
+with 7-Zip. Copy the **OkLCh-Pack** folder into paint.net's **Effects** folder,
+usually `C:\Program Files\paint.net\Effects`. Restart paint.net and open this
+adjustment from **Adjustments**. See the [pack installation guide](../README.md#installation)
+for upgrade instructions and the user Effects location.
 
 ## Edit a curve
 
@@ -57,9 +59,11 @@ Preview and final output use the same CPU renderer and immutable settings. Curve
 
 Hue-input adjustments fade in with `smoothstep(0.001, 0.02, C)` to avoid hue-dependent changes in nearly neutral pixels. Lightness is clamped to 0–1; excessive chroma is reduced to the sRGB gamut at the target lightness and hue. The editing ranges are sRGB-oriented, rather than universal Oklab bounds. Source inputs beyond the displayed range use the nearest endpoint.
 
-The CPU path processes bounded strips and supports cancellation. Enabling histograms retains an sRGB source/selection capture until the dialog closes so result updates can reuse it. The result histogram uses the same CPU transform, sampled at 8-bit output precision. It estimates adjusted pixels before host selection blending and profile conversion back to the document, so antialiased selections and non-sRGB canvas output can differ. Large images can take longer to update. There is no GPU renderer in this build. Large-image preview speed, high-DPI layout on physical monitors, photographic tuning, non-sRGB canvas behavior, and host OK/Cancel/Undo/selection integration still need testing in the paint.net application. Runtime integration tests below run outside its canvas.
+The CPU path processes bounded strips and supports cancellation. Enabling histograms retains an sRGB source/selection capture until the dialog closes so result updates can reuse it. The result histogram uses the same CPU transform, sampled at 8-bit output precision. It estimates adjusted pixels before host selection blending and profile conversion back to the document, so antialiased selections and non-sRGB canvas output can differ. Large images can take longer to update. There is no GPU renderer in this build. Runtime integration tests below run outside paint.net's canvas.
 
 ## Build and verify
+
+For the installable pack containing all three adjustments, follow the [pack build instructions](../README.md#building).
 
 Requires the .NET 11 SDK. The public Paint.NET SDK is pinned to 5.2.0.
 
@@ -69,7 +73,6 @@ dotnet run --project OkCurves/Checks -c Release
 $env:DOTNET_ReadyToRun = '0'
 dotnet run --project OkCurves/HostChecks -c Release -- 'C:\Program Files\paint.net' 'OkCurves/artifacts'
 Remove-Item Env:DOTNET_ReadyToRun
-./scripts/Package.ps1 -Plugin OkCurves
 ```
 
 The numeric harness checks all maps' identities, interpolation bounds, non-monotonic curves, periodic slopes, LUT accuracy, pencil backtracking, chroma locks, preset validation/round trips, neutrality, gamut and histogram weights. Result histograms are compared with independently rendered pixels for all ten maps. The runtime harness checks adjustment registration, immutable tokens, point and handle gestures, keyboard deletion, joint opponent editing, map drafts, presets, menu dismissal/reopening and disposal, live histogram updates after edits/undo/redo/pencil/reset, source-histogram caching, map switching during updates, hiding/reopening histograms, resizing, output offsets/padding, source preservation, sRGB/Display P3 alpha handling, and cancellation. It also saves dialog screenshots for inspection.

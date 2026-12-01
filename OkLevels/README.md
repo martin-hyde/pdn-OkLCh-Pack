@@ -6,9 +6,11 @@ By **MartinHyde**. Part of [OkLCh Pack](../README.md).
 
 ## Install
 
-Close paint.net, extract `okLevels-v0.5.0-win-x64.7z`, and copy the entire `okLevels` folder into paint.net's `Effects` folder. For the desktop installation this is usually `C:\Program Files\paint.net\Effects`. Restart paint.net. The plugin appears in **Adjustments**, even though its files go in `Effects`.
-
-The only runtime file is `okLevels.dll`. Replace an earlier plugin folder when updating.
+Download `OkLCh-Pack-v1.0.0-win-x64.7z`, close paint.net, and extract the archive
+with 7-Zip. Copy the **OkLCh-Pack** folder into paint.net's **Effects** folder,
+usually `C:\Program Files\paint.net\Effects`. Restart paint.net and open this
+adjustment from **Adjustments**. See the [pack installation guide](../README.md#installation)
+for upgrade instructions and the user Effects location.
 
 ## Controls
 
@@ -22,23 +24,24 @@ Reset restores neutral settings in the selected mode. Cancel discards the previe
 
 ## Implementation and current limits
 
-This is a **0.5 preview build**, not a production-validated 1.0 release.
+This adjustment is included in **OkLCh Pack 1.0.0**.
 
 Preview and final rendering use the same Direct2D pixel shader through `GpuImageEffect<LevelsToken>`. Paint.NET chooses the graphics adapter and can use its software renderer. All shader intermediates use floating-point precision. Neutral settings return the original working-space source graph without shader or color-profile conversion. Nonneutral updates reuse the graph and update its constant buffer.
 
-Perceptual processing targets sRGB. Non-sRGB documents are converted into sRGB and back through GPU color-management effects. This can reduce wide-gamut colors. Wide-gamut workflows still need canvas validation.
+Perceptual processing targets sRGB. Non-sRGB documents are converted into sRGB and back through GPU color-management effects. This can reduce wide-gamut colors. Wide-gamut workflows are limited by this sRGB processing space.
 
 Input histograms are cached, use 4,096 bins, and weight antialiased selection coverage. Histogram and Auto analysis run on the CPU with parallel local histograms and cancellation. The output histogram is an **estimate** from an 8-bit CPU reference of the shader, not a GPU readback. Shader precision and color-management differences can shift bins. The dialog does not promise an exact output histogram.
 
-Softness maps 0–100% to a transition half-width of 0–0.5 in normalized input coordinates. Split gamma uses two monotone Hermite segments around the pivot, with a maximum half-width of 0.04. Adaptive chroma uses a 50/50 blend. Gamut fitting uses a bounded 20-step chroma search on the GPU. Conversion and gamut helpers now live in `../Shared`, also used by Chroma / Hue; the search brackets channel extrema to avoid skipping the first gamut exit near saturated blues. These choices still need visual tuning against photographs and artwork.
+Softness maps 0–100% to a transition half-width of 0–0.5 in normalized input coordinates. Split gamma uses two monotone Hermite segments around the pivot, with a maximum half-width of 0.04. Adaptive chroma uses a 50/50 blend. Gamut fitting uses a bounded 20-step chroma search on the GPU. Conversion and gamut helpers now live in `../Shared`, also used by Chroma / Hue; the search brackets channel extrema to avoid skipping the first gamut exit near saturated blues.
 
 ## Build
+
+For the installable pack containing all three adjustments, follow the [pack build instructions](../README.md#building).
 
 Requires the .NET 11 SDK. The SDK reference is pinned to `Paint.NET.Plugin.SDK` 5.2.0 and the shader compiler to `ComputeSharp.D2D1` 3.2.0.
 
 ```powershell
 dotnet build OkLevels/OkLevels.csproj -c Release -p:BundlePlugin=true
-./scripts/Package.ps1 -Plugin OkLevels
 ```
 
 The release build trims unused ComputeSharp code and merges the remainder into `bin/Release/net11.0-windows/bundled/okLevels.dll`. The normal unmerged output is retained for development. Build tools are private dependencies and are never distributed. The install 7z archive contains the merged DLL, installation instructions and licenses. It has no separate ComputeSharp DLLs or dependency manifest. Paint.NET SDK/runtime assemblies are never redistributed.
@@ -75,7 +78,7 @@ The shader harness actually renders the compiled shader using Direct2D's offscre
 
 The SDK's `TableTransferEffect2` can implement per-channel RGB curves without a custom shader. Its `LookupTable3DEffect` can approximate an entire perceptual transform. A prototype sampled six Oklab settings using 12,000 fixed 8-bit colors per setting and trilinear interpolation. For a 65³ table, ordinary absolute-chroma gamma 1.7 reached 21/255 maximum channel error, and gamma 10 reached 74/255. A 129³ table still reached 12/255 and 23/255 respectively. Interpolation also introduced small tints into gray samples. Table generation and texture uploads would recur when changing settings. The prototype was a numerical evaluation of this LUT approach, not a GPU benchmark. It did not meet the direct shader's accuracy, so the released renderer keeps the custom shader with trimmed, merged support code.
 
-Still required before a production release: test inside paint.net's canvas on physical GPUs; verify OK, Cancel, Undo and nonrectangular selections; compare conventional RGB with built-in Levels; review photographic fixtures, banding and transparent edges; test non-sRGB profiles; benchmark large images and high-DPI layouts. No physical-GPU performance claim is made by the offscreen tests.
+The offscreen tests establish shader accuracy rather than physical-GPU canvas performance.
 
 ## References
 

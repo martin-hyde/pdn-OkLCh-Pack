@@ -14,7 +14,4 @@ try {
         & $InkscapePath $source --export-type=png --export-width=32 --export-height=32 "--export-filename=$output"
         if ($LASTEXITCODE -ne 0) { throw "Icon render failed: $source" }
     }
-    $preview = Join-Path $root 'assets/icons-preview.svg'
-    & $InkscapePath $preview --export-type=png "--export-filename=$(Join-Path $root 'assets/icons-preview.png')"
-    if ($LASTEXITCODE -ne 0) { throw 'Icon preview render failed.' }
 } finally { $env:INKSCAPE_PROFILE_DIR = $profile }

@@ -1,4 +1,4 @@
-OkLCh Pack 0.5.3 preview — by MartinHyde
+OkLCh Pack 1.0.0 — by MartinHyde
 https://github.com/martin-hyde/pdn-OkLCh-Pack
 
 Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).
@@ -6,15 +6,27 @@ No .NET SDK or separate ComputeSharp installation is needed.
 
 1. Close paint.net.
 2. Extract this .7z archive with 7-Zip.
-3. Copy the ChromaHue, okLevels, and okCurves folders into paint.net's Effects
-   folder, usually C:\Program Files\paint.net\Effects.
-   You may install any subset. Replace each old plugin folder when updating.
-4. Restart paint.net. All three plugins appear in the Adjustments menu.
+3. Copy the OkLCh-Pack folder into paint.net's Effects folder:
+   C:\Program Files\paint.net\Effects\OkLCh-Pack
+   The classic installation also supports:
+   Documents\paint.net App Files\Effects\OkLCh-Pack
+4. Restart paint.net. All three plugins appear in the Adjustments menu:
+   Chroma / Hue, okLevels, and okCurves.
 
-Versions: Chroma / Hue 0.5.1; okLevels 0.5.0; okCurves 0.5.2.
-Each plugin folder contains its DLL, installation guide, and license materials.
+The OkLCh-Pack folder contains only these runtime files:
+   ChromaHue.dll
+   okLevels.dll
+   okCurves.dll
 Icons are embedded. No additional runtime DLLs are needed.
 
+Only the OkLCh-Pack folder goes into Effects. Keep Install.txt, license.txt,
+and Thirdpartynotices.txt from the archive for reference.
+
+Upgrading from a preview: remove the previous ChromaHue, okLevels, and okCurves
+plugin folders, or their loose DLLs, from your Effects locations before
+installing this pack. This avoids loading duplicate versions. When updating
+this pack, replace the existing OkLCh-Pack folder while paint.net is closed.
+
 Perceptual adjustments target sRGB; wide-gamut documents are converted through
-sRGB. Histogram and gamut diagnostics are estimates. These are preview builds;
-see the repository's RELEASE-CHECKS.md for validation scope and remaining checks.
+sRGB. Histogram and gamut diagnostics are estimates. Alpha is preserved.
+okCurves uses CPU rendering, so large images may take longer to preview.

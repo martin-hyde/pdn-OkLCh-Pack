@@ -17,25 +17,50 @@ No .NET SDK or separate ComputeSharp installation is needed to use the plugins.
 
 ## Installation
 
-1. Download [OkLCh-Pack-v0.5.3-win-x64.7z](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases/download/v0.5.3/OkLCh-Pack-v0.5.3-win-x64.7z) from [Releases](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases). Individual plugin archives and SHA-256 checksums are also provided.
+1. Download [OkLCh-Pack-v1.0.0-win-x64.7z](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases/download/v1.0.0/OkLCh-Pack-v1.0.0-win-x64.7z) from [Releases](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases).
 2. Close paint.net and extract the archive with 7-Zip.
-3. Copy the `ChromaHue`, `okLevels`, and `okCurves` folders into paint.net's `Effects` folder, usually `C:\Program Files\paint.net\Effects`. The classic installation also supports `Documents\paint.net App Files\Effects` without administrator access. You can install any subset.
+3. Copy the **OkLCh-Pack** folder into paint.net's **Effects** folder, usually `C:\Program Files\paint.net\Effects`. The classic installation also supports `Documents\paint.net App Files\Effects` without administrator access.
 4. Restart paint.net. Open **Adjustments → Chroma / Hue**, **Adjustments → okLevels**, or **Adjustments → okCurves**.
 
-Copy each whole plugin folder; replace its previous version when updating. Each plugin has one runtime DLL. The icons are embedded in those DLLs. GitHub's automatic source archives are for building, rather than installation.
+The archive contains:
 
-## Release status and color handling
+```text
+OkLCh-Pack/
+    ChromaHue.dll
+    okLevels.dll
+    okCurves.dll
+Install.txt
+license.txt
+Thirdpartynotices.txt
+```
 
-This is the **0.5.3 preview pack**: Chroma / Hue 0.5.1, okLevels 0.5.0, and okCurves 0.5.2. Neutral settings preserve the source exactly. Adjusted processing uses sRGB, so conversion of wide-gamut documents may reduce colors. Alpha is preserved. Chroma / Hue and okLevels use paint.net's GPU pipeline; okCurves uses CPU rendering. Histogram and gamut readouts are estimates.
+Only the `OkLCh-Pack` folder goes into `Effects`. Icons are embedded in the DLLs. Keep the installation and license texts for reference. GitHub's automatic source archives are for building, rather than installation.
 
-See [RELEASE-CHECKS.md](RELEASE-CHECKS.md) for measured checks and remaining production validation. The preview designation remains until canvas, physical GPU, photographic, profile, and DPI checks are complete.
+When upgrading from a preview, remove the previous `ChromaHue`, `okLevels`, and `okCurves` plugin folders, or their loose DLLs, from your Effects locations before installing the pack. This avoids loading duplicate versions. For later updates, replace the existing `OkLCh-Pack` folder while paint.net is closed.
 
-## Build and contribute
+## Color handling
 
-Requires Windows and the **.NET 11 SDK**. Dependencies are pinned to Paint.NET.Plugin.SDK 5.2.0 and ComputeSharp.D2D1 3.2.0. Build, verify, and package instructions are in [CONTRIBUTING.md](CONTRIBUTING.md).
+Version **1.0.0** includes all three adjustments. Neutral settings preserve the source exactly. Adjusted processing uses sRGB, so conversion of wide-gamut documents may reduce colors. Alpha is preserved. Chroma / Hue and okLevels use paint.net's GPU pipeline; okCurves uses CPU rendering. Histogram and gamut readouts are estimates.
 
-The matching icons are authored as SVG vectors, with 32×32 PNG exports embedded for paint.net. See [assets/README.md](assets/README.md).
+## Building
+
+Requires Windows and the **.NET 11 SDK**. Dependencies are pinned to Paint.NET.Plugin.SDK 5.2.0 and ComputeSharp.D2D1 3.2.0.
+
+From the repository root:
+
+```powershell
+./scripts/Verify.ps1 -PaintNetDirectory 'C:\Program Files\paint.net'
+./scripts/Package.ps1
+```
+
+Verification builds all three release DLLs, runs the numeric checks, and tests the dialogs and renderers against the installed paint.net public runtime. Omitting `-PaintNetDirectory` runs builds and numeric checks only. `-DotNetPath` accepts another .NET 11 executable. UI artifacts go in each project's ignored `artifacts` directory. Offscreen shader checks use WARP; see [Chroma / Hue performance measurements](ChromaHue/docs/performance.md) for their scope.
+
+Chroma / Hue and okLevels retain their plugin/UI code, trim only ComputeSharp, and merge it into one DLL per plugin in `bin/Release/net11.0-windows/bundled`. okCurves uses its regular release output. The known framework linker annotation warning IL2094 does not trim WinForms or plugin code.
+
+The packaging script uses 7-Zip, checks that all project versions match, includes only the six installation/legal files listed above, and tests the archive before replacing its destination. Output goes in `dist/`. `-OutputPath` accepts another `.7z` filename and `-SevenZipPath` accepts another 7-Zip executable. No SDK assemblies, test binaries, debug symbols, or build tools are distributed.
+
+The matching icons are authored as SVG vectors alongside each project, with embedded 32×32 PNG exports. Edit the SVGs and run `./scripts/Render-Icons.ps1` to regenerate the PNGs with Inkscape.
 
 ## License
 
-Source and original icon artwork use the [Zero-Clause BSD license](LICENSE.md). Chroma / Hue and okLevels include the ComputeSharp MIT license in their third-party notices. No paint.net assemblies are distributed.
+Source and original icon artwork use the [Zero-Clause BSD license](LICENSE.md). The [third-party notices](Thirdpartynotices.txt) include the ComputeSharp MIT license. No paint.net assemblies are distributed.

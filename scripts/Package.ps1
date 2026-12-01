@@ -1,5 +1,4 @@
 param(
-    [ValidateSet('All', 'ChromaHue', 'OkLevels', 'OkCurves')][string] $Plugin = 'All',
     [string] $OutputPath,
     [string] $SevenZipPath = 'C:\Program Files\7-Zip\7z.exe'
 )
@@ -14,25 +13,21 @@ $definitions = @(
     @{ Project = 'OkLevels'; Name = 'okLevels'; Runtime = 'bundled' },
     @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = '' }
 )
-$selected = @($definitions | Where-Object { $Plugin -eq 'All' -or $_.Project -eq $Plugin })
 $entries = @()
-foreach ($item in $selected) {
+$versions = @()
+foreach ($item in $definitions) {
+    [xml] $project = Get-Content -LiteralPath (Join-Path $root "$($item.Project)/$($item.Project).csproj") -Raw
+    $versions += [string] $project.Project.PropertyGroup.Version
     $runtime = Join-Path $root "$($item.Project)/bin/Release/net11.0-windows/$($item.Runtime)"
-    $entries += @{ Source = Join-Path $runtime "$($item.Name).dll"; Name = "$($item.Name)/$($item.Name).dll" }
-    $entries += @{ Source = Join-Path $root "$($item.Project)/INSTALL.txt"; Name = "$($item.Name)/INSTALL.txt" }
-    if ($item.Project -ne 'OkCurves') {
-        $entries += @{ Source = Join-Path $root "$($item.Project)/THIRD-PARTY-NOTICES.txt"; Name = "$($item.Name)/THIRD-PARTY-NOTICES.txt" }
-    }
-    $entries += @{ Source = Join-Path $root 'LICENSE.md'; Name = "$($item.Name)/LICENSE.md" }
+    $entries += @{ Source = Join-Path $runtime "$($item.Name).dll"; Name = "OkLCh-Pack/$($item.Name).dll" }
 }
-if ($Plugin -eq 'All') {
-    $entries += @{ Source = Join-Path $root 'INSTALL.txt'; Name = 'INSTALL.txt' }
-    $defaultName = 'OkLCh-Pack-v0.5.3-win-x64.7z'
-} else {
-    [xml] $project = Get-Content -LiteralPath (Join-Path $root "$Plugin/$Plugin.csproj") -Raw
-    $version = [string] $project.Project.PropertyGroup.Version
-    $defaultName = "$($selected[0].Name)-v$version-win-x64.7z"
+if (@($versions | Select-Object -Unique).Count -ne 1) {
+    throw 'All three plugin projects must have the same release version.'
 }
+$entries += @{ Source = Join-Path $root 'INSTALL.txt'; Name = 'Install.txt' }
+$entries += @{ Source = Join-Path $root 'LICENSE.md'; Name = 'license.txt' }
+$entries += @{ Source = Join-Path $root 'Thirdpartynotices.txt'; Name = 'Thirdpartynotices.txt' }
+$defaultName = "OkLCh-Pack-v$($versions[0])-win-x64.7z"
 if (-not $OutputPath) { $OutputPath = Join-Path $root "dist/$defaultName" }
 if (-not [IO.Path]::IsPathRooted($OutputPath)) { $OutputPath = Join-Path $root $OutputPath }
 $output = [IO.Path]::GetFullPath($OutputPath)

@@ -7,10 +7,11 @@ A perceptual Hue / Saturation adjustment using Oklab / Oklch.
 
 ## Install
 
-Close paint.net, extract `ChromaHue-v0.5.1-win-x64.7z`, and copy the entire
-`ChromaHue` folder into paint.net's `Effects` folder, usually
-`C:\Program Files\paint.net\Effects`. Restart paint.net. Its menu entry is in
-**Adjustments**. The only runtime file is `ChromaHue.dll`.
+Download `OkLCh-Pack-v1.0.0-win-x64.7z`, close paint.net, and extract the archive
+with 7-Zip. Copy the **OkLCh-Pack** folder into paint.net's **Effects** folder,
+usually `C:\Program Files\paint.net\Effects`. Restart paint.net and open this
+adjustment from **Adjustments**. See the [pack installation guide](../README.md#installation)
+for upgrade instructions and the user Effects location.
 
 ## Controls
 
@@ -55,7 +56,7 @@ skin-tone heuristic, or independent RGB-clipping mode.
 
 ## Implementation and limits
 
-This is a **0.5 preview**, pending canvas and visual validation.
+This adjustment is included in **OkLCh Pack 1.0.0**.
 
 Like okLevels, this effect uses `GpuImageEffect<T>` and a compiled Direct2D
 pixel shader. Preview and final rendering use the same transform. Paint.NET
@@ -87,7 +88,7 @@ Final RGB saturation removes floating-point residue after chroma reduction.
 Hard limiting can merge chroma distinctions near the boundary. Soft compression
 and an interpolated boundary LUT are deferred.
 
-Version **0.5.1** also publishes previews during continuous slider movement;
+The adjustment publishes previews during continuous slider movement;
 the previous timer could defer every update until dragging stopped. In the
 offscreen WARP benchmark, hue/chroma draws take about 30% less time, while
 vibrance and gamut-relative hue take about 13–19% less time. See the
@@ -95,13 +96,14 @@ vibrance and gamut-relative hue take about 13–19% less time. See the
 
 ## Build and verify
 
+For the installable pack containing all three adjustments, follow the [pack build instructions](../README.md#building).
+
 Requires the .NET 11 SDK. Dependencies are pinned to Paint.NET.Plugin.SDK 5.2.0
 and ComputeSharp.D2D1 3.2.0.
 
 ```powershell
 dotnet build ChromaHue/ChromaHue.csproj -c Release -p:BundlePlugin=true
 dotnet run --project ChromaHue/Checks -c Release
-./scripts/Package.ps1 -Plugin ChromaHue
 ```
 
 The bundler follows okLevels: trim only ComputeSharp, retain all plugin/UI
@@ -140,11 +142,7 @@ difference of **1/255** and exact alpha preservation. The dialog checks also
 exercise mouse endpoints, keyboard increments, accessible values, reset arrows,
 and intermediate token publication during continuous dragging.
 
-Before production release: verify OK/Cancel/Undo and feathered/nonrectangular
-selections on paint.net's actual canvas; inspect photographs, illustrations,
-pixel art, near-neutral gradients and transparent edges; test non-sRGB profiles
-and high-DPI layouts; benchmark 1080p, 4K and larger images on physical GPUs.
-Offscreen comparisons do not establish production performance.
+Offscreen comparisons establish shader accuracy; they do not measure physical-GPU canvas performance.
 
 See the [design reference](docs/chroma-hue-design.md). Source uses the repository's
 [Zero-Clause BSD license](../LICENSE.md); ComputeSharp uses MIT, included in

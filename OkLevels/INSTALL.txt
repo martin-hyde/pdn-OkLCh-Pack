@@ -1,16 +1,32 @@
-okLevels 0.5.0 preview — paint.net 5.2+
+OkLCh Pack 1.0.0 — by MartinHyde
+https://github.com/martin-hyde/pdn-OkLCh-Pack
+
+Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).
+No .NET SDK or separate ComputeSharp installation is needed.
 
 1. Close paint.net.
-2. Copy the entire okLevels folder into paint.net's Effects directory.
-   Typical path: C:\Program Files\paint.net\Effects\okLevels
-3. Restart paint.net.
-4. Open Adjustments > okLevels.
+2. Extract this .7z archive with 7-Zip.
+3. Copy the OkLCh-Pack folder into paint.net's Effects folder:
+   C:\Program Files\paint.net\Effects\OkLCh-Pack
+   The classic installation also supports:
+   Documents\paint.net App Files\Effects\OkLCh-Pack
+4. Restart paint.net. All three plugins appear in the Adjustments menu:
+   Chroma / Hue, okLevels, and okCurves.
 
-The only runtime file is okLevels.dll. Replace an earlier okLevels plugin
-folder when updating. No .NET SDK is needed to use the plugin.
+The OkLCh-Pack folder contains only these runtime files:
+   ChromaHue.dll
+   okLevels.dll
+   okCurves.dll
+Icons are embedded. No additional runtime DLLs are needed.
 
-This is a preview build. Output histograms are estimates. Rendering uses
-the host's Direct2D GPU pipeline; Paint.NET selects the rendering device.
+Only the OkLCh-Pack folder goes into Effects. Keep Install.txt, license.txt,
+and Thirdpartynotices.txt from the archive for reference.
 
-Author: MartinHyde
-https://github.com/martin-hyde/pdn-OkLCh-Pack
+Upgrading from a preview: remove the previous ChromaHue, okLevels, and okCurves
+plugin folders, or their loose DLLs, from your Effects locations before
+installing this pack. This avoids loading duplicate versions. When updating
+this pack, replace the existing OkLCh-Pack folder while paint.net is closed.
+
+Perceptual adjustments target sRGB; wide-gamut documents are converted through
+sRGB. Histogram and gamut diagnostics are estimates. Alpha is preserved.
+okCurves uses CPU rendering, so large images may take longer to preview.
