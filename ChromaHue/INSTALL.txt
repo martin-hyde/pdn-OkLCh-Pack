@@ -1,0 +1,26 @@
+Chroma / Hue 0.5.1 — paint.net adjustment
+
+Requires paint.net 5.2 or newer, Windows x64.
+
+1. Close paint.net.
+2. Extract the .7z archive with 7-Zip and copy the entire ChromaHue folder into paint.net's Effects
+   folder (usually C:\Program Files\paint.net\Effects).
+3. Restart paint.net and open Adjustments > Chroma / Hue.
+
+The only runtime file is ChromaHue.dll. Replace the folder when updating.
+No .NET SDK or separate ComputeSharp installation is required.
+
+Hue rotates Oklch hue. Chroma is a multiplier (100% = unchanged).
+Vibrance preferentially adjusts colors with lower gamut-relative chroma.
+Lightness adds to Oklab lightness; its extremes produce black or white.
+Advanced adjustments offers absolute or gamut-relative chroma preservation
+and an optional gamut-warning estimate. Click a parameter's reset arrow or
+double-click its label to reset it. Reset under Advanced adjustments restores
+all defaults. Cancel discards the preview.
+
+This is a 0.5 preview. Perceptual processing targets sRGB; wider-gamut documents
+are converted through sRGB. The warning is a CPU estimate of the GPU result.
+Canvas, physical-GPU performance and wide-gamut workflows still need validation.
+
+Author: MartinHyde
+https://github.com/martin-hyde/pdn-OkLCh-Pack

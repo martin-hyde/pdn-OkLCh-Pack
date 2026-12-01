@@ -1,0 +1,20 @@
+OkLCh Pack 0.5.3 preview — by MartinHyde
+https://github.com/martin-hyde/pdn-OkLCh-Pack
+
+Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).
+No .NET SDK or separate ComputeSharp installation is needed.
+
+1. Close paint.net.
+2. Extract this .7z archive with 7-Zip.
+3. Copy the ChromaHue, okLevels, and okCurves folders into paint.net's Effects
+   folder, usually C:\Program Files\paint.net\Effects.
+   You may install any subset. Replace each old plugin folder when updating.
+4. Restart paint.net. All three plugins appear in the Adjustments menu.
+
+Versions: Chroma / Hue 0.5.1; okLevels 0.5.0; okCurves 0.5.2.
+Each plugin folder contains its DLL, installation guide, and license materials.
+Icons are embedded. No additional runtime DLLs are needed.
+
+Perceptual adjustments target sRGB; wide-gamut documents are converted through
+sRGB. Histogram and gamut diagnostics are estimates. These are preview builds;
+see the repository's RELEASE-CHECKS.md for validation scope and remaining checks.

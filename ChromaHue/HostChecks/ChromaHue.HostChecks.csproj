@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\ChromaHue.csproj" /></ItemGroup>
+  <Target Name="UseBundledPlugin" AfterTargets="Build" Condition="'$(UseBundledPlugin)' == 'true'">
+    <Copy SourceFiles="..\bin\$(Configuration)\net11.0-windows\bundled\ChromaHue.dll" DestinationFolder="$(TargetDir)" />
+  </Target>
+</Project>

@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>ChromaHue</AssemblyName>
+    <RootNamespace>ChromaHue</RootNamespace>
+    <Version>0.5.1</Version>
+    <Authors>MartinHyde</Authors>
+    <Company>MartinHyde</Company>
+    <Product>Chroma / Hue</Product>
+    <Description>Chroma / Hue perceptual color adjustment for paint.net</Description>
+    <Copyright>Copyright Â© 2026 MartinHyde</Copyright>
+    <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="ChromaHue.png" />
+    <Compile Remove="Checks\**;HostChecks\**" />
+    <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
+    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="ILRepack" Version="2.0.48" PrivateAssets="all" GeneratePathProperty="true" />
+  </ItemGroup>
+  <Target Name="BundlePlugin" AfterTargets="Build" Condition="'$(BundlePlugin)' == 'true'">
+    <ItemGroup>
+      <_Linker Include="$(PkgMicrosoft_NET_ILLink_Tasks)\tools\*\illink.dll" />
+      <_LinkDirectories Include="$([System.IO.Path]::GetDirectoryName('%(ReferencePath.FullPath)'))" />
+    </ItemGroup>
+    <PropertyGroup>
+      <_LinkerPath>@(_Linker)</_LinkerPath>
+      <_LinkArguments>@(_LinkDirectories-&gt;Distinct()-&gt;'-d &quot;%(Identity)&quot;', ' ')</_LinkArguments>
+      <_MergeArguments>@(_LinkDirectories-&gt;Distinct()-&gt;'/lib:&quot;%(Identity)&quot;', ' ')</_MergeArguments>
+      <_BundleIntermediate>$(IntermediateOutputPath)bundle\</_BundleIntermediate>
+      <_BundleOutput>$(TargetDir)bundled\</_BundleOutput>
+      <_BundleDotNetHost Condition="'$(DotNetHostPath)' != ''">$(DotNetHostPath)</_BundleDotNetHost>
+      <_BundleDotNetHost Condition="'$(_BundleDotNetHost)' == ''">$([System.IO.Path]::GetFullPath('$(MSBuildToolsPath)\..\..\dotnet.exe'))</_BundleDotNetHost>
+    </PropertyGroup>
+    <Error Condition="'$(_LinkerPath)' == '' Or $(_LinkerPath.Contains(';'))" Text="Expected one ILLink executable." />
+    <MakeDir Directories="$(_BundleIntermediate);$(_BundleOutput)" />
+    <!-- Keep all plugin members; trim only the two NuGet runtime dependencies.
+         Resolve the framework references too, preserving attributes such as InlineArray. -->
+    <Exec Command="&quot;$(_BundleDotNetHost)&quot; exec &quot;$(_LinkerPath)&quot; -a &quot;$(TargetName)&quot; all --trim-mode skip --action skip --action copy &quot;$(TargetName)&quot; --action link ComputeSharp.Core --action link ComputeSharp.D2D1 -d &quot;$(TargetDir.TrimEnd('\'))&quot; $(_LinkArguments) --skip-unresolved -out &quot;$(_BundleIntermediate.TrimEnd('\'))&quot;" />
+    <Exec Command="&quot;$(PkgILRepack)\tools\ILRepack.exe&quot; /internalize /union &quot;$(_BundleIntermediate)$(TargetFileName)&quot; &quot;$(_BundleIntermediate)ComputeSharp.Core.dll&quot; &quot;$(_BundleIntermediate)ComputeSharp.D2D1.dll&quot; /lib:&quot;$(PdnPluginSdkRefDir)&quot; /lib:&quot;$(_BundleIntermediate.TrimEnd('\'))&quot; $(_MergeArguments) /out:&quot;$(_BundleOutput)$(TargetFileName)&quot;" />
+  </Target>
+  <ItemGroup>
+    <Compile Include="../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
+    <Compile Include="../Shared/ShaderColor.cs" Link="Shared/ShaderColor.cs" />
+  </ItemGroup>
+</Project>

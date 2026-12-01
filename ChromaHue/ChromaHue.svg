@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<title>Chroma / Hue</title><desc>A segmented hue ring with a radial chroma control. Icon by MartinHyde.</desc>
+<rect x="2" y="2" width="60" height="60" rx="13" fill="#192735"/>
+<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="12.25" fill="none" stroke="#536477" stroke-width="1.5"/>
+<path d="M32.994 13.026 A19 19 0 0 1 44.713 17.880" fill="none" stroke="#ff8178" stroke-width="7"/>
+<path d="M46.120 19.287 A19 19 0 0 1 50.974 31.006" fill="none" stroke="#ffc16e" stroke-width="7"/>
+<path d="M50.974 32.994 A19 19 0 0 1 46.120 44.713" fill="none" stroke="#d2de72" stroke-width="7"/>
+<path d="M44.713 46.120 A19 19 0 0 1 32.994 50.974" fill="none" stroke="#7de2a2" stroke-width="7"/>
+<path d="M31.006 50.974 A19 19 0 0 1 19.287 46.120" fill="none" stroke="#6bd9d5" stroke-width="7"/>
+<path d="M17.880 44.713 A19 19 0 0 1 13.026 32.994" fill="none" stroke="#78b5ff" stroke-width="7"/>
+<path d="M13.026 31.006 A19 19 0 0 1 17.880 19.287" fill="none" stroke="#aa9af8" stroke-width="7"/>
+<path d="M19.287 17.880 A19 19 0 0 1 31.006 13.026" fill="none" stroke="#e291db" stroke-width="7"/>
+<path d="M32 32 L44.7 19.3" stroke="#f1f6fa" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="5" fill="#f1f6fa"/><circle cx="45.4" cy="18.6" r="4.2" fill="#192735" stroke="#f1f6fa" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+<title>okLevels</title><desc>A colored histogram with black, midpoint and white level markers. Icon by MartinHyde.</desc>
+<rect x="2" y="2" width="60" height="60" rx="13" fill="#192735"/>
+<rect x="2.75" y="2.75" width="58.5" height="58.5" rx="12.25" fill="none" stroke="#536477" stroke-width="1.5"/>
+<path d="M12 44H52" stroke="#8796a4" stroke-width="2"/><rect x="14" y="32" width="5" height="10" rx="1.2" fill="#78b5ff"/><rect x="21" y="23" width="5" height="19" rx="1.2" fill="#6bd9d5"/><rect x="28" y="14" width="5" height="28" rx="1.2" fill="#7de2a2"/><rect x="35" y="19" width="5" height="23" rx="1.2" fill="#d2de72"/><rect x="42" y="28" width="5" height="14" rx="1.2" fill="#ffc16e"/><path d="M13 53 L18 46 L23 53Z" fill="#78b5ff"/><path d="M27 53 L32 46 L37 53Z" fill="#f1f6fa"/><path d="M41 53 L46 46 L51 53Z" fill="#ffc16e"/>
+</svg>

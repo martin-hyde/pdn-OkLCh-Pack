@@ -1,0 +1,185 @@
+{
+  "renderer": "Direct2D WARP (software)",
+  "baselineVersion": "0.5.0",
+  "optimizedVersion": "0.5.1",
+  "baseline": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "hue",
+      "medianMs": 26.4909,
+      "samplesMs": [
+        26.1658,
+        26.4909,
+        26.5944
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "chroma",
+      "medianMs": 26.3589,
+      "samplesMs": [
+        26.2687,
+        26.3589,
+        26.9451
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "vibrance",
+      "medianMs": 26.7393,
+      "samplesMs": [
+        26.4484,
+        26.7393,
+        26.8022
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "relative hue",
+      "medianMs": 41.9758,
+      "samplesMs": [
+        41.3744,
+        41.9758,
+        42.7472
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "hue",
+      "medianMs": 107.0544,
+      "samplesMs": [
+        106.7266,
+        107.0544,
+        109.3039
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "chroma",
+      "medianMs": 106.9895,
+      "samplesMs": [
+        106.4375,
+        106.9895,
+        107.2458
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "vibrance",
+      "medianMs": 106.2645,
+      "samplesMs": [
+        106.2491,
+        106.2645,
+        107.9063
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "relative hue",
+      "medianMs": 169.584,
+      "samplesMs": [
+        167.5045,
+        169.584,
+        171.5465
+      ]
+    }
+  ],
+  "optimized": [
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "hue",
+      "medianMs": 18.5695,
+      "samplesMs": [
+        18.556,
+        18.5695,
+        18.6971
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "chroma",
+      "medianMs": 17.9158,
+      "samplesMs": [
+        17.8076,
+        17.9158,
+        18.2763
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "vibrance",
+      "medianMs": 22.7318,
+      "samplesMs": [
+        22.603,
+        22.7318,
+        23.2148
+      ]
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "name": "relative hue",
+      "medianMs": 34.9097,
+      "samplesMs": [
+        34.8801,
+        34.9097,
+        35.311
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "hue",
+      "medianMs": 73.984,
+      "samplesMs": [
+        73.9472,
+        73.984,
+        74.1053
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "chroma",
+      "medianMs": 72.5278,
+      "samplesMs": [
+        72.213,
+        72.5278,
+        72.5831
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "vibrance",
+      "medianMs": 92.3946,
+      "samplesMs": [
+        91.218,
+        92.3946,
+        92.501
+      ]
+    },
+    {
+      "width": 3840,
+      "height": 2160,
+      "name": "relative hue",
+      "medianMs": 137.4948,
+      "samplesMs": [
+        136.9051,
+        137.4948,
+        138.2374
+      ]
+    }
+  ]
+}

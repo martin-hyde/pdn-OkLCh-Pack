@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>okCurves</AssemblyName>
+    <RootNamespace>OkCurves</RootNamespace>
+    <Version>0.5.2</Version>
+    <Authors>MartinHyde</Authors>
+    <Company>MartinHyde</Company>
+    <Product>okCurves</Product>
+    <Description>okCurves perceptual color adjustment for paint.net</Description>
+    <Copyright>Copyright © 2026 MartinHyde</Copyright>
+    <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="okCurves.png" />
+    <Compile Remove="Checks\**;HostChecks\**" />
+    <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
+    <Compile Include="../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
+  </ItemGroup>
+</Project>

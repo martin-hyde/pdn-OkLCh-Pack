@@ -1,0 +1,29 @@
+okCurves 0.5.2 preview — paint.net 5.2+, Windows x64
+
+1. Close paint.net.
+2. Copy the entire okCurves folder into paint.net's Effects directory.
+   Typical path: C:\Program Files\paint.net\Effects\okCurves
+3. Restart paint.net.
+4. Open Adjustments > okCurves.
+
+The only runtime file is okCurves.dll. Replace an earlier okCurves plugin
+folder when updating. No .NET SDK is needed to use the plugin.
+
+Choose Bézier or Linear and edit points, or use Pencil to draw a curve.
+Save presets with Save…; import and export with the adjacent options menu.
+Presets are saved in %LOCALAPPDATA%\okCurves\Presets.
+
+Histogram overlays the source distribution as a faint fill and a live
+result estimate as an outline. Both use the graph's horizontal component.
+
+Only the selected transfer map is applied. Opponent-channel checkboxes
+choose curves for editing; both curves still render. Right-click a blank
+part of the graph for numeric editing, tangent and gamut preferences.
+
+This preview uses CPU rendering and processes perceptual adjustments in
+sRGB. Non-sRGB documents are converted into sRGB and back. Large images
+may take longer to preview. Alpha and hidden fully transparent RGB are
+preserved. Identity settings preserve exact source pixels.
+
+Author: MartinHyde
+https://github.com/martin-hyde/pdn-OkLCh-Pack

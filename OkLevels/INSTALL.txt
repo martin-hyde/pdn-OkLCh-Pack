@@ -1,0 +1,16 @@
+okLevels 0.5.0 preview — paint.net 5.2+
+
+1. Close paint.net.
+2. Copy the entire okLevels folder into paint.net's Effects directory.
+   Typical path: C:\Program Files\paint.net\Effects\okLevels
+3. Restart paint.net.
+4. Open Adjustments > okLevels.
+
+The only runtime file is okLevels.dll. Replace an earlier okLevels plugin
+folder when updating. No .NET SDK is needed to use the plugin.
+
+This is a preview build. Output histograms are estimates. Rendering uses
+the host's Direct2D GPU pipeline; Paint.NET selects the rendering device.
+
+Author: MartinHyde
+https://github.com/martin-hyde/pdn-OkLCh-Pack
