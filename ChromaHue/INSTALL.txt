@@ -1,4 +1,4 @@
-OkLCh Pack 1.0.0 — by MartinHyde
+OkLCh Pack 1.0.0
 https://github.com/martin-hyde/pdn-OkLCh-Pack
 
 Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).

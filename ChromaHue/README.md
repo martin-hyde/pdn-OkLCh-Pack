@@ -1,6 +1,6 @@
 # Chroma / Hue
 
-By **MartinHyde**. Part of [OkLCh Pack](../README.md).
+Part of [OkLCh Pack](../README.md).
 
 **Adjustments → Chroma / Hue** for paint.net 5.2 or newer on Windows x64.
 A perceptual Hue / Saturation adjustment using Oklab / Oklch.

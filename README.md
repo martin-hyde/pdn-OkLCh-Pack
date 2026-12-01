@@ -1,6 +1,6 @@
 # OkLCh Pack
 
-Three perceptual color adjustments for paint.net, by **MartinHyde**.
+Three perceptual color adjustments for paint.net.
 
 ![Chroma / Hue](ChromaHue/ChromaHue.png) **[Chroma / Hue](ChromaHue/README.md)** rotates Oklch hue and adjusts chroma, vibrance, and lightness.
 
