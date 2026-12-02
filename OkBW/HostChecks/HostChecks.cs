@@ -18,6 +18,7 @@ internal static partial class HostChecks
         {
             Check(effect is BitmapEffect<OkBWToken>, "CPU renderer registration");
             Check(icon.Size == new Size(32, 32) && icon.GetPixel(16, 16).A != 0, "Embedded icon");
+            CheckMenuLabel(OkBWEffect.MenuText, output);
         }
         var category = Attribute.GetCustomAttribute(typeof(OkBWEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Adjustments registration");
@@ -25,6 +26,25 @@ internal static partial class HostChecks
         CheckTiles(); CheckDialog(output); CheckSlider(); CreateCharts(output); CheckPerformance();
         Console.WriteLine($"PASS: {count:N0} host checks: registration/icon, immutable tokens, presets and Custom/None, all slider endpoints, preview/OK/Cancel/reset, repeat/scaling, keyboard, full/tiled/parallel rendering, profiles/alpha, cancellation, source immutability. Saved dialogs and hue/chroma chart.");
         return 0;
+    }
+    private static void CheckMenuLabel(string name, string output)
+    {
+        using var actual = new Bitmap(160, 32);
+        using var expected = new Bitmap(160, 32);
+        using var font = new Font("Segoe UI", 10);
+        void Draw(Bitmap bitmap, string text, TextFormatFlags flags)
+        {
+            using var graphics = Graphics.FromImage(bitmap); graphics.Clear(Color.White);
+            TextRenderer.DrawText(graphics, text, font, new Point(4, 4), Color.Black, flags);
+        }
+        Draw(actual, name, TextFormatFlags.HidePrefix);
+        Draw(expected, "okB&W", TextFormatFlags.NoPrefix);
+        for (int y = 0; y < actual.Height; y++)
+        for (int x = 0; x < actual.Width; x++)
+            if (actual.GetPixel(x, y) != expected.GetPixel(x, y))
+                throw new Exception("The Adjustments menu caption does not render the literal okB&W name.");
+        Check(true, "Menu ampersand rendering");
+        actual.Save(Path.Combine(output, "okBW-menu-label.png"), ImageFormat.Png);
     }
     private static IEnumerable<Control> Descendants(Control parent)
     { foreach (Control child in parent.Controls) { yield return child; foreach (var nested in Descendants(child)) yield return nested; } }

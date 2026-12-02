@@ -70,6 +70,8 @@ Verification builds all six release DLLs, runs the numeric checks, and tests the
 
 Chroma / Hue and okLevels retain their plugin/UI code, trim only ComputeSharp, and merge it into one DLL per plugin in `bin/Release/net11.0-windows/bundled`. okCurves, okBalance, Lightness / Contrast, and okB&W use their regular release output. The known framework linker annotation warning IL2094 does not trim WinForms or plugin code.
 
+okLevels also packs its complete shader bytecode into a Brotli-compressed resource at build time and unpacks it once at runtime. Its build-only shader compiler and Roslyn dependencies are excluded from the release. This lowers its installed DLL size while preserving the original shader and linking data.
+
 The packaging script uses 7-Zip, checks that all project versions match, includes only the nine installation/legal files listed above, and tests the archive before replacing its destination. Output goes in `dist/`. `-OutputPath` accepts another `.7z` filename and `-SevenZipPath` accepts another 7-Zip executable. No SDK assemblies, test binaries, debug symbols, or build tools are distributed.
 
 All six dialogs share their Fluent styling, compact number boxes, and keyboard stepping as linked source. Lightness / Contrast and okB&W also share the Oklab tonal function, buffered slider control, and tiled CPU renderer. Each plugin contains its own compiled copy, so no additional shared runtime DLL is needed.

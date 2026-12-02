@@ -29,7 +29,7 @@ internal static partial class HostChecks
         all.OfType<Button>().Single(c => c.AccessibleName == "Advanced adjustments").PerformClick(); Wait();
         var reset = all.OfType<Button>().Single(c => c.Text == "Reset All");
         var signed = all.OfType<NumericUpDown>().Where(c => c.AccessibleName?.EndsWith(" offset") == true).ToArray();
-        Check(signed.Length == 6, "Missing signed colour fields.");
+        Check(signed.Length == 6, "Missing signed color fields.");
         foreach (var field in signed)
         {
             reset.PerformClick(); field.Value = .099m; field.UpButton(); Wait();
@@ -58,7 +58,7 @@ internal static partial class HostChecks
         {
             var settings = new BalanceSettings().WithRange(range, offset);
             dialog.Token = new BalanceToken { Settings = settings };
-            Check(dialog.Token.Settings == settings, "Restoring an endpoint token changed its colour offsets.");
+            Check(dialog.Token.Settings == settings, "Restoring an endpoint token changed its color offsets.");
         }
         foreach (var field in all.OfType<NumericUpDown>().Where(n => n.AccessibleName?.Contains("boundary") == true))
         {

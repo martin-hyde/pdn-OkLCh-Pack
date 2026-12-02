@@ -21,8 +21,8 @@ internal static partial class HostChecks
         [
             ("neutral", new()),
             ("lightness", new() { Shadow = new(0, 0, .05), Midtone = new(0, 0, .03), Highlight = new(0, 0, -.03) }),
-            ("colour", new() { Shadow = new(0, -.045), Highlight = new(.01, .035) }),
-            ("strong colour", new() { Shadow = new(.1, .1), Midtone = new(-.1, -.1), Highlight = new(.1, -.1) })
+            ("color", new() { Shadow = new(0, -.045), Highlight = new(.01, .035) }),
+            ("strong color", new() { Shadow = new(.1, .1), Midtone = new(-.1, -.1), Highlight = new(.1, -.1) })
         ];
         fixed (byte* pointer = output)
         {

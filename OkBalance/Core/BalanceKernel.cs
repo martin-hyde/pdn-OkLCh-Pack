@@ -105,7 +105,7 @@ public sealed class BalanceKernel
 
     public bool HasLightnessReversal()
     {
-        // Each transition is a smoothstep. Its greatest slope is at its centre;
+        // Each transition is a smoothstep. Its greatest slope is at its center;
         // the two intervals do not overlap, so these two tests are exhaustive.
         double peak = .75 / halfWidth * Settings.Strength;
         return 1 + peak * (Settings.Midtone.Lightness - Settings.Shadow.Lightness) < 0 ||

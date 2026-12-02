@@ -55,7 +55,7 @@ internal static partial class HostChecks
             }
             watch.Stop(); Wait(); measuring = false;
             Console.WriteLine($"{slider.AccessibleName}: {watch.Elapsed.TotalMilliseconds:F0} ms for 100 edits; {unrelatedInvalidations} unrelated control invalidations.");
-            Check(unrelatedInvalidations == 0, "Dragging one slider invalidated untouched sliders or colour wheels.");
+            Check(unrelatedInvalidations == 0, "Dragging one slider invalidated untouched sliders or color wheels.");
             Check(previewDuringDrag, "Continuous dragging starved the live preview.");
             double result = slider.AccessibleName switch
             {

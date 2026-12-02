@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
   <title id="title">okBalance</title>
-  <desc id="desc">Three colour wheels with cool shadow, neutral midtone and warm highlight controls.</desc>
+  <desc id="desc">Three color wheels with cool shadow, neutral midtone and warm highlight controls.</desc>
   <defs>
     <g id="wheel" fill="none" stroke-width="3.2">
       <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#d2de72"/>
@@ -16,13 +16,13 @@
   </defs>
   <rect x="2" y="2" width="60" height="60" rx="13" fill="#192735"/>
   <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="12.25" fill="none" stroke="#536477" stroke-width="1.5"/>
-  <!-- Shadows: a cool offset below the neutral centre. -->
+  <!-- Shadows: a cool offset below the neutral center. -->
   <use href="#wheel" x="20" y="22"/>
   <circle cx="18.5" cy="24.5" r="2.8" fill="#78b5ff" stroke="#192735" stroke-width="1.3"/>
-  <!-- Highlights: a warm offset above the neutral centre. -->
+  <!-- Highlights: a warm offset above the neutral center. -->
   <use href="#wheel" x="44" y="22"/>
   <circle cx="45.5" cy="19.5" r="2.8" fill="#ffc16e" stroke="#192735" stroke-width="1.3"/>
-  <!-- Midtones: a neutral centre, matching the suite's midpoint marker. -->
+  <!-- Midtones: a neutral center, matching the suite's midpoint marker. -->
   <use href="#wheel" x="32" y="43"/>
   <circle cx="32" cy="43" r="2.8" fill="#f1f6fa" stroke="#192735" stroke-width="1.3"/>
 </svg>

@@ -28,7 +28,7 @@ internal sealed class OkBWDialog : EffectConfigForm<OkBWEffect, OkBWToken>
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = new(0) };
         var content = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 1, Margin = new(0), GrowStyle = TableLayoutPanelGrowStyle.AddRows };
         content.Controls.Add(Header());
-        content.Controls.Add(Label("Original colours")); content.Controls.Add(originalStrip);
+        content.Controls.Add(Label("Original colors")); content.Controls.Add(originalStrip);
         content.Controls.Add(Label("Monochrome result")); content.Controls.Add(resultStrip);
         content.Controls.Add(SliderRow(0, "Lightness")); content.Controls.Add(SliderRow(1, "Contrast"));
         content.Controls.Add(new Label { Dock = DockStyle.Fill, Height = 1, BorderStyle = BorderStyle.Fixed3D, Margin = new(0, 10, 0, 10) });

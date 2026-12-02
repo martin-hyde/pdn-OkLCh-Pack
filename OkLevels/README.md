@@ -46,6 +46,10 @@ dotnet build OkLevels/OkLevels.csproj -c Release -p:BundlePlugin=true
 
 The release build trims unused ComputeSharp code and merges the remainder into `bin/Release/net11.0-windows/bundled/okLevels.dll`. The normal unmerged output is retained for development. Build tools are private dependencies and are never distributed. The install 7z archive contains the merged DLL, installation instructions and licenses. It has no separate ComputeSharp DLLs or dependency manifest. Paint.NET SDK/runtime assemblies are never redistributed.
 
+The shader is compiled by the build-only `ShaderCompiler` project. It Brotli-compresses the complete bytecode, verifies an exact decompression round trip, and reuses ComputeSharp's generated descriptor with a packed bytecode getter. The unneeded runtime HLSL source and duplicate unpacked bytecode holder are removed from that generated source. The pinned generator format is checked before the build accepts its output. Shader metadata, constant-buffer packing and the effect factory retain their generated implementations. Roslyn is referenced from the build SDK and is not shipped.
+
+The runtime unpacks the shader once and caches it for later device creation. The 130,479-byte shader, including linking data, matches the previous build byte for byte. This reduces the merged DLL from **297,472 to 156,672 bytes** (47.3%) without changing shader instructions, precision or the UI. It reduces installation size; the GPU still receives the complete unpacked shader.
+
 Both the linker and merger resolve framework reference assemblies. This preserves generated shader attributes such as `UnsafeAccessor` and `InlineArray`. The .NET 11 linker currently emits annotation warning IL2094 for the framework's `AccessibleObject.IReflect.InvokeMember`; WinForms and the plugin are not trimmed, and the merged UI and shader checks pass.
 
 ## Verification

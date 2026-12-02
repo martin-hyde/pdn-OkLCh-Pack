@@ -6,13 +6,13 @@ Create a direct upgrade to paint.net's built-in Levels adjustment, retaining its
 
 ## 2. interface
 
-Retain the opposing vertical input and output histograms, gradient bars, draggable handles, numeric fields, colour swatches, and RGB channel checkboxes (where applicable).
+Retain the opposing vertical input and output histograms, gradient bars, draggable handles, numeric fields, color swatches, and RGB channel checkboxes (where applicable).
 
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Perceptual Levels                                         ×  │
 │                                                              │
-│ Colour space: [ Oklab — perceptual lightness           ▾ ]   │
+│ Color space: [ Oklab — perceptual lightness           ▾ ]   │
 │                                                              │
 │ Input histogram       Input      Output     Output histogram │
 │             ▏         [92.0] ▓  ▓ [100.0]   ▏                │
@@ -31,11 +31,11 @@ Retain the opposing vertical input and output histograms, gradient bars, draggab
 └──────────────────────────────────────────────────────────────┘
 ```
 
-The mockup is schematic, not a pixel-accurate layout. The upper and lower handles control white and black points; the middle output handle controls gamma, following the existing Levels convention. Histograms must reflect the selected colour space. In perceptual mode, swatches are neutral lightness references rather than representations of every affected colour.
+The mockup is schematic, not a pixel-accurate layout. The upper and lower handles control white and black points; the middle output handle controls gamma, following the existing Levels convention. Histograms must reflect the selected color space. In perceptual mode, swatches are neutral lightness references rather than representations of every affected color.
 
 ### advanced adjustments (collapsed by default)
 
-| Control | Default | Range / behaviour |
+| Control | Default | Range / behavior |
 |---|---:|---|
 | Shadow softness | 0% | 0–100% |
 | Highlight softness | 0% | 0–100% |
@@ -46,7 +46,7 @@ The mockup is schematic, not a pixel-accurate layout. The upper and lower handle
 
 Numeric inputs and draggable handles must remain synchronized. Preview updates should be cancellable or coalesced while dragging. Reset restores neutral settings in the selected mode. Cancel discards the adjustment.
 
-## 3. colour space modes
+## 3. color space modes
 
 | Mode | Adjustment | Histogram |
 |---|---|---|
@@ -101,7 +101,7 @@ n = (x - input_black) / (input_white - input_black)
 m = P(n, shadow_width) - P(n - 1, highlight_width)
 ```
 
-Constrain the widths so their transition regions do not overlap. Clamp the result to [0, 1] as a numerical safeguard. With nonzero softness, nominal input points no longer necessarily map exactly to output endpoints; label and document this behaviour. The precise mapping from UI percentages to widths should be tuned against representative images before release.
+Constrain the widths so their transition regions do not overlap. Clamp the result to [0, 1] as a numerical safeguard. With nonzero softness, nominal input points no longer necessarily map exactly to output endpoints; label and document this behavior. The precise mapping from UI percentages to widths should be tuned against representative images before release.
 
 ### split gamma
 
@@ -127,7 +127,7 @@ C = sqrt(a*a + b*b)
 h = atan2(b, a)
 ```
 
-Let `L` and `C` denote original lightness and chroma, `L_new` the transformed lightness, and `Cmax(L, h)` the maximum in-gamut chroma for a specified lightness and hue in the target RGB colour space.
+Let `L` and `C` denote original lightness and chroma, `L_new` the transformed lightness, and `Cmax(L, h)` the maximum in-gamut chroma for a specified lightness and hue in the target RGB color space.
 
 | Mode | Desired output chroma |
 |---|---|
@@ -146,7 +146,7 @@ a_out = C_out * cos(h)
 b_out = C_out * sin(h)
 ```
 
-Handle neutral colours, zero denominators, black and white explicitly. Neutral colours must remain neutral. At exact black or white, chroma is zero. Avoid introducing chroma through numerical noise.
+Handle neutral colors, zero denominators, black and white explicitly. Neutral colors must remain neutral. At exact black or white, chroma is zero. Avoid introducing chroma through numerical noise.
 
 Gamut-relative mode can increase chroma substantially where the new lightness permits a wider gamut. Absolute chroma is the more conservative default. Proportional and gamut-relative are heuristics, not guarantees of invariant perceived saturation.
 
@@ -162,9 +162,9 @@ Retain the Auto button with a small dropdown for configuration.
 | Ignore fully transparent pixels | On |
 | Respect current selection | On |
 
-In perceptual mode, auto levels uses only the lightness distribution, without attempting colour-cast correction. Set input endpoints to the configured histogram quantiles; leave output endpoints and gamma unchanged unless their corresponding automatic behaviour is enabled. If the quantiles coincide (e.g. a flat image), leave the adjustment neutral rather than dividing by zero.
+In perceptual mode, auto levels uses only the lightness distribution, without attempting color-cast correction. Set input endpoints to the configured histogram quantiles; leave output endpoints and gamma unchanged unless their corresponding automatic behavior is enabled. If the quantiles coincide (e.g. a flat image), leave the adjustment neutral rather than dividing by zero.
 
-In RGB modes, define whether automatic endpoints are shared across enabled channels or calculated independently. Shared endpoints are a conservative default; independent endpoints can correct colour casts but should be an explicit option. The automatic gamma estimator is not specified and should remain disabled until implemented and tested.
+In RGB modes, define whether automatic endpoints are shared across enabled channels or calculated independently. Shared endpoints are a conservative default; independent endpoints can correct color casts but should be an explicit option. The automatic gamma estimator is not specified and should remain disabled until implemented and tested.
 
 ## 7. rendering pipeline
 
@@ -219,17 +219,17 @@ For interactive previews, coalesce rapid updates, optionally render a reduced-re
 ### acceptance tests
 
 - Neutral settings produce bit-identical output.
-- Conventional RGB mode reproduces the built-in Levels behaviour to within verified rounding tolerances.
+- Conventional RGB mode reproduces the built-in Levels behavior to within verified rounding tolerances.
 - Grayscale gradients remain grayscale and monotonically ordered.
 - Perceptual modes preserve Oklch hue within conversion and quantization tolerances.
-- Saturated colours remain in gamut without channel-wise clipping artefacts.
+- Saturated colors remain in gamut without channel-wise clipping artifacts.
 - Exact output black and white remain achromatic where applicable.
 - Soft clipping and split gamma remain monotonic across valid parameter combinations.
 - Transparent images preserve alpha and avoid edge halos.
 - Auto levels handles flat, empty, transparent, and narrowly distributed selections safely.
 - Preview and final rendering agree.
 
-Use saturated colour ramps, skin tones, underexposed photographs, monochrome artwork, transparent textures, and smooth skies as visual regression fixtures. Benchmark responsiveness on large images before fixing performance targets.
+Use saturated color ramps, skin tones, underexposed photographs, monochrome artwork, transparent textures, and smooth skies as visual regression fixtures. Benchmark responsiveness on large images before fixing performance targets.
 
 ## 10. scope and implementation constraints
 

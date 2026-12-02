@@ -89,8 +89,8 @@ internal static class Checks
         if (Math.Abs(selected.Weight - (1 + 128d / 255)) > 1e-12) throw new Exception("Selection coverage was not weighted.");
         var all = analysis.Calculate(new(), new() { RespectSelection = false, IgnoreTransparent = false }, false, CancellationToken.None);
         if (all.Weight != 4) throw new Exception("Analysis options did not include the full layer.");
-        using var cancelled = new CancellationTokenSource(); cancelled.Cancel();
-        try { analysis.Calculate(new(), new(), false, cancelled.Token); throw new Exception("Analysis ignored cancellation."); }
+        using var canceled = new CancellationTokenSource(); canceled.Cancel();
+        try { analysis.Calculate(new(), new(), false, canceled.Token); throw new Exception("Analysis ignored cancellation."); }
         catch (OperationCanceledException) { }
     }
 

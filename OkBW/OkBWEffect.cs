@@ -23,8 +23,11 @@ public sealed class OkBWToken : EffectConfigToken
 [EffectCategory(EffectCategory.Adjustment)]
 public sealed class OkBWEffect : BitmapEffect<OkBWToken>
 {
+    internal const string MenuText = "okB&&W";
     private BwKernel kernel = new(new());
-    public OkBWEffect() : base("okB&W", new System.Drawing.Bitmap(typeof(OkBWEffect), "OkBW.png"), null, BitmapEffectOptions.Create() with { IsConfigurable = true }) { }
+    // The Adjustments menu interprets '&' as a mnemonic marker; double it to
+    // display the literal ampersand. Dialog and plugin-browser names stay plain.
+    public OkBWEffect() : base(MenuText, new System.Drawing.Bitmap(typeof(OkBWEffect), "OkBW.png"), null, BitmapEffectOptions.Create() with { IsConfigurable = true }) { }
     protected override IEffectConfigForm OnCreateConfigForm() => new OkBWDialog();
     protected override void OnSetToken(OkBWToken? token)
     {

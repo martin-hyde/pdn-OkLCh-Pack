@@ -104,11 +104,11 @@ internal static class Checks
         hue.Value = 73;
         Descendants(dialog).OfType<Button>().Single(c => c.Text == "OK").PerformClick();
         Require(dialog.Token.Settings.HueDegrees == 73 && dialog.DialogResult == DialogResult.OK, "OK lost the pending change.");
-        using var cancelledDialog = new ChromaDialog(CreateFixture());
-        cancelledDialog.Opacity = 0; cancelledDialog.Show();
-        Number(cancelledDialog, "Hue").Value = 123;
-        Descendants(cancelledDialog).OfType<Button>().Single(c => c.Text == "Cancel").PerformClick();
-        Require(cancelledDialog.DialogResult == DialogResult.Cancel, "Cancel did not discard the dialog.");
+        using var canceledDialog = new ChromaDialog(CreateFixture());
+        canceledDialog.Opacity = 0; canceledDialog.Show();
+        Number(canceledDialog, "Hue").Value = 123;
+        Descendants(canceledDialog).OfType<Button>().Single(c => c.Text == "Cancel").PerformClick();
+        Require(canceledDialog.DialogResult == DialogResult.Cancel, "Cancel did not discard the dialog.");
         CheckAnalysis();
         Console.WriteLine("PASS: adjustment registration, immutable token clones, synchronized sliders/numbers, continuous-drag preview, scales, reset, OK flush, Cancel, stale diagnostics, selection/alpha eligibility and cancellation. Rendered dialog previews.");
         return 0;

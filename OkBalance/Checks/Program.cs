@@ -55,8 +55,8 @@ for (int i = 0; i <= 1000; i++)
     Near(target.Y, .035, 1e-12, "Uniform a"); Near(target.Z, -.015, 1e-12, "Uniform b");
 }
 var cancel = new BalanceKernel(new() { Shadow = new(.04, -.02), Midtone = new(-.04, .02) });
-var cancelled = cancel.TargetLab(new(1d / 3, 0, 0));
-Near(cancelled.Y, 0, 1e-12, "Opposing a offsets"); Near(cancelled.Z, 0, 1e-12, "Opposing b offsets");
+var canceled = cancel.TargetLab(new(1d / 3, 0, 0));
+Near(canceled.Y, 0, 1e-12, "Opposing a offsets"); Near(canceled.Z, 0, 1e-12, "Opposing b offsets");
 var half = new BalanceKernel(grading with { Strength = .5 }); var full = new BalanceKernel(grading);
 Near(half.TargetLab(new(.2, 0, 0)).Z * 2, full.TargetLab(new(.2, 0, 0)).Z, 1e-12, "Strength must scale the offset");
 var lightOnly = new BalanceKernel(new() { Shadow = new(0, 0, .1), Midtone = new(0, 0, -.03), Highlight = new(0, 0, -.1) });
@@ -69,7 +69,7 @@ var blueGray = full.Transform(.2, .2, .2); Check(blueGray.Z > blueGray.X, "Neutr
 foreach (double endpoint in new[] { 0d, 1 })
 {
     var result = full.Transform(endpoint, endpoint, endpoint);
-    Check(result == new Triple(endpoint, endpoint, endpoint), "Colour-only adjustment changed an endpoint.");
+    Check(result == new Triple(endpoint, endpoint, endpoint), "Color-only adjustment changed an endpoint.");
 }
 double maxLightnessError = 0, maxDirectionError = 0;
 var cases = new[] { grading, new BalanceSettings { Shadow = new(.1, .1), Midtone = new(-.1, .1), Highlight = new(.1, -.1) },
@@ -85,7 +85,7 @@ foreach (var settings in cases)
         maxDirectionError = Math.Max(maxDirectionError, Math.Abs(mapped.Y * target.Z - mapped.Z * target.Y));
         Near(mapped.Y * target.Z - mapped.Z * target.Y, 0, 1e-12, "Gamut mapping changed target hue");
         var rgb = ToRgb(mapped.X, mapped.Y, mapped.Z);
-        Check(rgb.X >= -1e-7 && rgb.X <= 1 + 1e-7 && rgb.Y >= -1e-7 && rgb.Y <= 1 + 1e-7 && rgb.Z >= -1e-7 && rgb.Z <= 1 + 1e-7, "Mapped colour outside gamut.");
+        Check(rgb.X >= -1e-7 && rgb.X <= 1 + 1e-7 && rgb.Y >= -1e-7 && rgb.Y <= 1 + 1e-7 && rgb.Z >= -1e-7 && rgb.Z <= 1 + 1e-7, "Mapped color outside gamut.");
         var encoded = kernel.Transform(r / 16d, g / 16d, b / 16d);
         Check(double.IsFinite(encoded.X + encoded.Y + encoded.Z), "Nonfinite RGB output.");
         var measured = ToLab(Decode(encoded.X), Decode(encoded.Y), Decode(encoded.Z));
@@ -117,6 +117,6 @@ Invalid(() => new BalanceKernel(new() { Overlap = double.NaN }));
 Invalid(() => new BalanceKernel(new() { Strength = 1.01 }));
 Invalid(() => new BalanceKernel(new() { Shadow = new(0, 0, .26) }));
 Invalid(() => new BalanceKernel(new() { Midtone = new(double.PositiveInfinity, 0) }));
-Check(!full.HasLightnessReversal(), "Colour-only settings report a lightness reversal.");
+Check(!full.HasLightnessReversal(), "Color-only settings report a lightness reversal.");
 Check(new BalanceKernel(new() { Shadow = new(0, 0, .25), Midtone = new(0, 0, -.25), Overlap = 0 }).HasLightnessReversal(), "Missing reversal warning.");
 Console.WriteLine($"PASS: {count:N0} numeric checks. Max pre-quantization lightness error {maxLightnessError:E3}; hue cross-product error {maxDirectionError:E3}.");

@@ -8,7 +8,7 @@ Choose Adjustments > okBalance.
 Requires paint.net 5.2 or newer on Windows x64. Icons are embedded in the
 DLLs. No SDK or extra runtime DLL is required.
 
-Use the shadow, midtone, and highlight wheels to add colour offsets.
+Use the shadow, midtone, and highlight wheels to add color offsets.
 Lightness, tonal overlap, and strength have independent controls.
 Advanced adjustments include a/b numeric entry and tonal boundaries.
 Reset affects one range; Reset All restores every adjustment.

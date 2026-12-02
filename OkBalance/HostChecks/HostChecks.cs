@@ -44,10 +44,10 @@ internal static partial class HostChecks
         Check(Math.Abs(a - .03) < .001 && Math.Abs(b + .04) < .001, "Wheel click coordinates incorrect.");
         wheel.Down(0, 0); wheel.MoveTo(2, 2); wheel.Up();
         Check(Math.Abs(Math.Sqrt(a * a + b * b) - .1) < 1e-12, "Dragging outside the wheel was not constrained.");
-        wheel.Key(Keys.Home); Check(a == 0 && b == 0, "Home did not reset colour.");
+        wheel.Key(Keys.Home); Check(a == 0 && b == 0, "Home did not reset color.");
         wheel.Key(Keys.Right); Check(Math.Abs(a - .001) < 1e-12 && b == 0, "Keyboard right did not add a.");
         wheel.Key(Keys.Up | Keys.Shift); Check(Math.Abs(b - .005) < 1e-12, "Shift-up did not add b.");
-        wheel.DoubleClickCentre(); Check(a == 0 && b == 0, "Double-click centre did not reset colour.");
+        wheel.DoubleClickCenter(); Check(a == 0 && b == 0, "Double-click center did not reset color.");
         // Programmatic synchronization must not feed another edit back into the dialog.
         wheel.SetValue(.02, -.03); Check(a == 0 && b == 0, "SetValue emitted an editing event.");
         form.Close();
@@ -74,8 +74,8 @@ internal static partial class HostChecks
         Check(all.OfType<WeightGraph>().Single().Visible, "Advanced panel did not open.");
         Number("Shadows b offset").Value = -.045m;
         Number("Highlights a offset").Value = .01m; Number("Highlights b offset").Value = .035m; Wait();
-        Check(Math.Abs(wheels.Single(w => w.AccessibleName == "Shadows colour wheel").B + .045) < 1e-12, "Numeric entry did not synchronize wheel.");
-        Check(dialog.Token.Settings.Highlight.B == .035, "Numeric colour did not reach the token.");
+        Check(Math.Abs(wheels.Single(w => w.AccessibleName == "Shadows color wheel").B + .045) < 1e-12, "Numeric entry did not synchronize wheel.");
+        Check(dialog.Token.Settings.Highlight.B == .035, "Numeric color did not reach the token.");
         Save(dialog, Path.Combine(output, "okBalance-advanced.png"));
         Number("Shadows a offset").Value = .1m; Number("Shadows b offset").Value = .1m; Wait();
         var shadow = dialog.Token.Settings.Shadow;
@@ -92,7 +92,7 @@ internal static partial class HostChecks
         Check(dialog.Token.Settings == new BalanceSettings(), "Reset All did not restore all render settings.");
         Check(Number("Strength").Value == 100 && Number("Tonal range overlap").Value == 50, "Reset did not synchronize controls.");
         dialog.ClientSize = new(690, 470); Application.DoEvents();
-        Check(wheels.All(w => Math.Abs(w.WheelBounds.Width - w.WheelBounds.Height) < .01), "Resizing distorted a colour wheel.");
+        Check(wheels.All(w => Math.Abs(w.WheelBounds.Width - w.WheelBounds.Height) < .01), "Resizing distorted a color wheel.");
         Check(Button("OK").Visible && Button("OK").Bottom <= Button("OK").Parent!.ClientSize.Height, "Footer clipped at minimum size.");
         Save(dialog, Path.Combine(output, "okBalance-small.png"));
         dialog.ClientSize = new(980, 900); Application.DoEvents(); Save(dialog, Path.Combine(output, "okBalance-large.png"));
@@ -132,6 +132,6 @@ internal static partial class HostChecks
         internal void MoveTo(double x, double y) { var p = Point(x, y); OnMouseMove(new(MouseButtons.Left, 0, p.X, p.Y, 0)); }
         internal void Up() => OnMouseUp(new(MouseButtons.Left, 1, 0, 0, 0));
         internal void Key(Keys key) => OnKeyDown(new(key));
-        internal void DoubleClickCentre() { var p = Point(0, 0); OnMouseDoubleClick(new(MouseButtons.Left, 2, p.X, p.Y, 0)); }
+        internal void DoubleClickCenter() { var p = Point(0, 0); OnMouseDoubleClick(new(MouseButtons.Left, 2, p.X, p.Y, 0)); }
     }
 }

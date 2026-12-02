@@ -4,7 +4,7 @@
 
 Create a simple perceptual alternative to paint.net's Brightness / Contrast adjustment. Provide independent control over lightness and contrast, with a choice between additive Oklab lightness adjustment and multiplicative exposure adjustment in linear RGB relative luminance.
 
-The plugin belongs to the perceptual adjustments suite alongside okLevels, Chroma / Hue, okCurves and okBalance. It should reuse their colour conversion and gamut-mapping infrastructure where applicable.
+The plugin belongs to the perceptual adjustments suite alongside okLevels, Chroma / Hue, okCurves and okBalance. It should reuse their color conversion and gamut-mapping infrastructure where applicable.
 
 The purpose of this plugin is convenience. More elaborate tonal corrections belong in okLevels or okCurves.
 
@@ -13,7 +13,7 @@ The purpose of this plugin is convenience. More elaborate tonal corrections belo
 - Global additive lightness or multiplicative exposure adjustment.
 - Global contrast adjustment.
 - Two processing modes: Oklab lightness and relative luminance.
-- Colour-preserving reconstruction with gamut handling.
+- Color-preserving reconstruction with gamut handling.
 - Real-time preview, exact neutral-state passthrough and unmodified alpha.
 
 No histograms, adjustable contrast pivot, gamma, separate exposure controls, vibrance, local contrast, soft clipping, or advanced settings are required for the initial release.
@@ -41,16 +41,16 @@ Exposure (EV) ├────────────●────────
 Contrast      ├────────────●────────────┤ [   0 ] ↕
 ```
 
-When Relative luminance is selected, the first slider is relabelled Exposure (EV) and displays exposure stops rather than lightness units. The dialog's title remains unchanged. Use native-looking controls and the host theme, with synchronized numerical inputs and slider positions.
+When Relative luminance is selected, the first slider is relabeled Exposure (EV) and displays exposure stops rather than lightness units. The dialog's title remains unchanged. Use native-looking controls and the host theme, with synchronized numerical inputs and slider positions.
 
-| Control | Default | Range | Step | Behaviour |
+| Control | Default | Range | Step | Behavior |
 |---|---|---|---|---|
 | Mode | Oklab lightness | Oklab lightness / Relative luminance | — | Select the tonal quantity and reconstruction method |
 | Lightness (Oklab mode) | 0 | −100 to +100 | 1 | Add an offset to Oklab L |
 | Exposure (Relative luminance mode) | 0.0 EV | −4.0 to +4.0 EV | 0.1 EV | Multiply linear luminance by 2 raised to the exposure setting |
 | Contrast | 0 | −100 to +100 | 1 | Scale tonal differences around a fixed neutral-gray pivot |
 
-Both sliders are centred at zero. A lightness setting of +10 adds 0.10 to Oklab L. In relative luminance mode, +1 EV doubles the linear luminance and −1 EV halves it, before clipping and gamut handling. The two modes intentionally use different units and responses.
+Both sliders are centered at zero. A lightness setting of +10 adds 0.10 to Oklab L. In relative luminance mode, +1 EV doubles the linear luminance and −1 EV halves it, before clipping and gamut handling. The two modes intentionally use different units and responses.
 
 Changing mode retains the shared contrast setting and restores the last lightness or exposure setting for that mode (zero on first use). Recompute the preview from the original source; do not convert lightness units to exposure stops or try to match the appearance of the previous mode. Reset clears both stored brightness settings and contrast, then restores the default mode. Cancel discards the adjustment.
 
@@ -61,7 +61,7 @@ Suggested mode tooltips:
 
 ## 3. processing modes
 
-Both modes share the contrast gain function but use different brightness transformations and colour reconstruction methods.
+Both modes share the contrast gain function but use different brightness transformations and color reconstruction methods.
 
 | Property | Oklab lightness | Relative luminance |
 |---|---|---|
@@ -69,13 +69,13 @@ Both modes share the contrast gain function but use different brightness transfo
 | Range | 0–1 | 0–1 |
 | Brightness operation | Additive lightness offset | Multiplicative exposure gain |
 | Interpretation | Approximately perceptually uniform lightness | Relative photometric luminance |
-| Colour preservation | Oklab hue and absolute chroma, where possible | Linear RGB chromaticity, where possible |
+| Color preservation | Oklab hue and absolute chroma, where possible | Linear RGB chromaticity, where possible |
 | Out-of-gamut handling | Reduce Oklch chroma at fixed L and hue | Blend toward neutral at fixed Y |
 | Intended use | General image editing and artwork | Exposure correction and linear-light tonal adjustment |
 
 Relative luminance is not the same as HSL lightness, HSV value or gamma-encoded luma. For sRGB, calculate it from linearized RGB using the coefficients in section 5.
 
-The two reconstruction methods intentionally have different colour behaviour. Relative luminance mode is not a promise to preserve Oklab chroma or hue exactly. Relative luminance mode provides an exposure-like linear-light gain; it cannot recover clipped source highlights or recreate scene-referred HDR data. Neither mode is a physically based lighting simulation.
+The two reconstruction methods intentionally have different color behavior. Relative luminance mode is not a promise to preserve Oklab chroma or hue exactly. Relative luminance mode provides an exposure-like linear-light gain; it cannot recover clipped source highlights or recreate scene-referred HDR data. Neither mode is a physically based lighting simulation.
 
 ## 4. tonal transformation
 
@@ -135,24 +135,24 @@ Oklab lightness:    p = 0.5
 Relative luminance: p = 0.125
 ```
 
-For a neutral sRGB colour, Oklab lightness is approximately the cube root of relative luminance, so `0.5^3 = 0.125`. Both pivots therefore correspond to approximately the same displayed neutral gray (sRGB 99/255).
+For a neutral sRGB color, Oklab lightness is approximately the cube root of relative luminance, so `0.5^3 = 0.125`. Both pivots therefore correspond to approximately the same displayed neutral gray (sRGB 99/255).
 
 Using a luminance pivot of 0.5 would instead anchor contrast around a much brighter gray (sRGB 188/255). Matching the pivots avoids this unnecessary discrepancy. It does not make the two transfer functions perceptually equivalent.
 
-### 4.3. endpoint behaviour
+### 4.3. endpoint behavior
 
-The transformation is monotonic for any permitted settings. Pixels can reach pure black or white through deliberate clipping. At zero contrast, raising Oklab lightness lifts blacks and lowering it suppresses whites; this is the intended behaviour of an additive brightness adjustment. In relative luminance mode, exposure alone leaves pure black unchanged at every setting, while negative exposure lowers white and positive exposure can clip bright tones. Nonzero contrast may still lift blacks.
+The transformation is monotonic for any permitted settings. Pixels can reach pure black or white through deliberate clipping. At zero contrast, raising Oklab lightness lifts blacks and lowering it suppresses whites; this is the intended behavior of an additive brightness adjustment. In relative luminance mode, exposure alone leaves pure black unchanged at every setting, while negative exposure lowers white and positive exposure can clip bright tones. Nonzero contrast may still lift blacks.
 
 No soft clipping is performed. Users who need highlight or shadow roll-off should use okLevels or okCurves.
 
-## 5. colour processing
+## 5. color processing
 
 ### 5.1. Oklab lightness
 
 1. Decode sRGB to linear RGB.
 2. Convert to Oklab `(L, a, b)`.
 3. Calculate the new lightness `L_new` using the tonal transformation with pivot 0.5.
-4. Retain the original opponent-colour components if the resulting colour is in gamut.
+4. Retain the original opponent-color components if the resulting color is in gamut.
 5. Otherwise, convert to Oklch and reduce chroma at fixed `L_new` and hue until the result is in gamut.
 6. Convert back to linear RGB and encode to sRGB.
 
@@ -177,7 +177,7 @@ Y_new = tone_luminance(Y, exposure, contrast)
 
 The coefficients are for the sRGB/Rec. 709 primaries. Do not apply them directly to gamma-encoded RGB. Other RGB working spaces would require their corresponding luminance coefficients.
 
-Initially reconstruct the colour by scaling linear RGB uniformly:
+Initially reconstruct the color by scaling linear RGB uniformly:
 
 ```text
 rgb_scaled = rgb * (Y_new / Y)
@@ -185,13 +185,13 @@ rgb_scaled = rgb * (Y_new / Y)
 
 With zero contrast and no clipping, this is equivalent to multiplying each linear RGB channel by `2^e`. This preserves RGB chromaticity and produces exactly the requested relative luminance, up to floating-point error. It also preserves Oklab hue before gamut mapping, but scales Oklab L and chroma together rather than holding chroma constant.
 
-If the input luminance is zero (or effectively zero), there is no meaningful chromaticity to retain. Return the neutral linear RGB colour `(Y_new, Y_new, Y_new)` instead.
+If the input luminance is zero (or effectively zero), there is no meaningful chromaticity to retain. Return the neutral linear RGB color `(Y_new, Y_new, Y_new)` instead.
 
 ### 5.3. luminance-preserving gamut handling
 
-Uniform RGB scaling can push a brightened colour beyond the upper RGB gamut boundary. Independent channel clipping would change the requested relative luminance and can introduce unwanted colour shifts.
+Uniform RGB scaling can push a brightened color beyond the upper RGB gamut boundary. Independent channel clipping would change the requested relative luminance and can introduce unwanted color shifts.
 
-Instead, blend the scaled colour toward a neutral gray of the same relative luminance by the minimum amount necessary to enter gamut.
+Instead, blend the scaled color toward a neutral gray of the same relative luminance by the minimum amount necessary to enter gamut.
 
 ```text
 gray = (Y_new, Y_new, Y_new)
@@ -206,15 +206,15 @@ if d_i > 0: t <= (1 - Y_new) / d_i
 if d_i < 0: t <= Y_new / (-d_i)
 ```
 
-Take the minimum of all applicable bounds and 1, then clamp `t` to [0, 1]. Both endpoints of the interpolation have luminance `Y_new`, so every intermediate result has that same luminance. In-gamut scaled colours bypass this operation entirely.
+Take the minimum of all applicable bounds and 1, then clamp `t` to [0, 1]. Both endpoints of the interpolation have luminance `Y_new`, so every intermediate result has that same luminance. In-gamut scaled colors bypass this operation entirely.
 
-Unlike the Oklab mode, this gamut mapping preserves the direction of colour displacement from neutral in linear RGB, not necessarily Oklch hue. It is chosen to prioritize accurate luminance, simplicity and speed. At target luminance zero or one, return pure black or white directly.
+Unlike the Oklab mode, this gamut mapping preserves the direction of color displacement from neutral in linear RGB, not necessarily Oklch hue. It is chosen to prioritize accurate luminance, simplicity and speed. At target luminance zero or one, return pure black or white directly.
 
 A constant-luminance, constant-Oklch-hue gamut mapper could be investigated later if visual tests reveal objectionable hue drift. It is not an MVP requirement.
 
 ## 6. reference implementation
 
-Pseudocode assumes normalized, straight-alpha sRGB input and a shared library for colour conversion and gamut mapping. Adapt pixel access and alpha representation to the host API.
+Pseudocode assumes normalized, straight-alpha sRGB input and a shared library for color conversion and gamut mapping. Adapt pixel access and alpha representation to the host API.
 
 ```text
 function tone_lightness(L, lightness, contrast):
@@ -271,7 +271,7 @@ function adjust(pixel, settings):
     return pixel_with_rgb_and_original_alpha(encoded, pixel.alpha)
 ```
 
-A final numerical clamp may correct tiny floating-point excursions, but must not be used as the primary gamut-mapping algorithm. Quantize only at the output stage. If the host uses premultiplied alpha, unpremultiply before colour processing and premultiply afterward as required.
+A final numerical clamp may correct tiny floating-point excursions, but must not be used as the primary gamut-mapping algorithm. Quantize only at the output stage. If the host uses premultiplied alpha, unpremultiply before color processing and premultiply afterward as required.
 
 ```mermaid
 flowchart TD
@@ -295,13 +295,13 @@ flowchart TD
 - Precalculate contrast gain, lightness offset and exposure multiplier when settings change, not per pixel.
 - Reuse the shared sRGB decoding table for 8-bit input.
 - Reuse the suite's Oklab conversion and gamut-boundary implementation.
-- Skip gamut mapping when the reconstructed colour is already in gamut.
+- Skip gamut mapping when the reconstructed color is already in gamut.
 - Process pixels independently using the host's supported parallel or GPU rendering model.
 - Return the source pixel directly for neutral settings, fully transparent pixels, and unchanged tonal values.
 
 A histogram, image-wide analysis pass or persistent per-pixel cache is unnecessary. The luminance mode is especially inexpensive because it requires no Oklab conversion, cube roots, trigonometry or gamut-boundary search.
 
-The implementation must verify paint.net SDK compatibility and its source colour/alpha conventions. Initial scope assumes sRGB SDR input; wide-gamut and HDR support are not specified here.
+The implementation must verify paint.net SDK compatibility and its source color/alpha conventions. Initial scope assumes sRGB SDR input; wide-gamut and HDR support are not specified here.
 
 ## 8. testing and demonstrations
 
@@ -312,33 +312,33 @@ The implementation must verify paint.net SDK compatibility and its source colour
 | Exposure only, pure black | Remains pure black at every EV setting |
 | Exposure only, two unclipped luminance values | Their luminance ratio remains constant |
 | Contrast and exposure combined | Contrast is applied first; clamp only the final target luminance |
-| Neutral grayscale ramp | Monotonic tonal mapping; no colour cast |
+| Neutral grayscale ramp | Monotonic tonal mapping; no color cast |
 | Neutral pivot, contrast only | Pivot gray remains unchanged in both modes within quantization tolerance |
-| Uniform Oklab lightness colour wheel | Oklab-mode contrast/brightness produces uniform output L, subject to numerical tolerance |
-| Saturated coloured ramps | Oklab mode retains hue and absolute chroma where possible |
+| Uniform Oklab lightness color wheel | Oklab-mode contrast/brightness produces uniform output L, subject to numerical tolerance |
+| Saturated colored ramps | Oklab mode retains hue and absolute chroma where possible |
 | In-gamut luminance scaling | Target Y and original linear RGB chromaticity preserved |
 | Out-of-gamut luminance scaling | Target Y preserved; chromatic displacement reduced only as needed |
-| Pure black and near-black | No division by zero, NaNs or unintended colour cast |
+| Pure black and near-black | No division by zero, NaNs or unintended color cast |
 | Pure white and extreme adjustments | Finite, in-gamut output |
 | Transparent and semi-transparent pixels | Alpha unchanged; fully transparent pixels passed through |
 | Mode switching and repeated previews | Render from source, not cumulatively from previous preview |
 
 ### demonstration images
 
-1. **Uniform-lightness colour wheel:** compare Oklab mode with paint.net's Brightness / Contrast at a matched tonal change. Measure variation in Oklab lightness and hue drift. Use modest adjustments as well as a clipping stress test.
-2. **Grayscale ramp:** compare an additive Oklab lightness adjustment with multiplicative exposure at a matched midgray output. This reveals their distinct shadow and highlight responses without confounding colour changes. Include a +1 EV and −1 EV example to demonstrate the linear-light scaling.
-3. **Coloured lightness ramps:** increase contrast and compare hue preservation, clipping and chroma behaviour across all three adjustments.
+1. **Uniform-lightness color wheel:** compare Oklab mode with paint.net's Brightness / Contrast at a matched tonal change. Measure variation in Oklab lightness and hue drift. Use modest adjustments as well as a clipping stress test.
+2. **Grayscale ramp:** compare an additive Oklab lightness adjustment with multiplicative exposure at a matched midgray output. This reveals their distinct shadow and highlight responses without confounding color changes. Include a +1 EV and −1 EV example to demonstrate the linear-light scaling.
+3. **Colored lightness ramps:** increase contrast and compare hue preservation, clipping and chroma behavior across all three adjustments.
 4. **Dark portrait or saturated artwork:** show the practical effect at approximately matched output lightness, rather than assuming equal slider values imply equivalent transformations.
 
 Measure L and Y errors against each mode's own requested target. Compare hue errors only for pixels with meaningful chroma, and report out-of-gamut pixels separately. In luminance mode, measure linear RGB chromaticity error before gamut mapping and luminance error after it.
 
-The native adjustment must be tested in paint.net itself before making quantitative claims about its behaviour. A generic RGB brightness/contrast implementation is not a substitute for a verified native render.
+The native adjustment must be tested in paint.net itself before making quantitative claims about its behavior. A generic RGB brightness/contrast implementation is not a substitute for a verified native render.
 
 ## 9. MVP and acceptance criteria
 
-The initial release is complete when the two processing modes, two sliders, live preview and reset behaviour work reliably, and the colour processing passes the tests above.
+The initial release is complete when the two processing modes, two sliders, live preview and reset behavior work reliably, and the color processing passes the tests above.
 
-No advanced panel or separate gamut-mapping options are needed. The plugin should remain the simplest adjustment in the suite: use Lightness / Contrast for quick global corrections, okLevels for endpoint and gamma control, and okCurves for more elaborate tonal and colour-dependent adjustments.
+No advanced panel or separate gamut-mapping options are needed. The plugin should remain the simplest adjustment in the suite: use Lightness / Contrast for quick global corrections, okLevels for endpoint and gamma control, and okCurves for more elaborate tonal and color-dependent adjustments.
 
 ### provisional decisions
 

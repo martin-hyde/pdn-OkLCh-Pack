@@ -44,7 +44,7 @@ internal sealed class BalanceDialog : EffectConfigForm<BalanceEffect, BalanceTok
         advancedToggle.Margin = new(0, 6, 0, 2); content.Controls.Add(advancedToggle);
         BuildAdvanced(); advanced.Visible = false; content.Controls.Add(advanced);
         content.Controls.Add(warning);
-        var hint = new Label { Text = "Wheels add a colour offset. Lightness stays independent.", AutoSize = true, Margin = new(0, 6, 0, 4) };
+        var hint = new Label { Text = "Wheels add a color offset. Lightness stays independent.", AutoSize = true, Margin = new(0, 6, 0, 4) };
         content.Controls.Add(hint);
         scroll.Controls.Add(content); root.Controls.Add(scroll, 0, 0); root.Controls.Add(BuildFooter(), 0, 1); Controls.Add(root);
         overlap.ValueChanged += (_, _) => Change(() => settings = settings with { Overlap = (double)overlap.Value / 100 });
@@ -67,7 +67,7 @@ internal sealed class BalanceDialog : EffectConfigForm<BalanceEffect, BalanceTok
         var panel = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5, Margin = new(6, 0, 6, 0) };
         for (int row = 0; row < 5; row++) panel.RowStyles.Add(new(row == 1 ? SizeType.Percent : SizeType.AutoSize, row == 1 ? 100 : 0));
         panel.Controls.Add(new Label { Text = name, Dock = DockStyle.Fill, AutoSize = true, TextAlign = ContentAlignment.MiddleCenter }, 0, 0);
-        var wheel = wheels[index] = new() { Dock = DockStyle.Fill, ReferenceLightness = .25 + index * .25, AccessibleName = name + " colour wheel", Margin = new(0) };
+        var wheel = wheels[index] = new() { Dock = DockStyle.Fill, ReferenceLightness = .25 + index * .25, AccessibleName = name + " color wheel", Margin = new(0) };
         wheel.ValueChanged += (x, y) => Change(() => settings = settings.WithRange(index, settings.Range(index) with { A = x, B = y }));
         panel.Controls.Add(wheel, 0, 1);
         lightness[index] = Number(-25, 25, 1, .1m); lightness[index].AccessibleName = name + " lightness";

@@ -27,7 +27,7 @@ internal class ColorWheel : Control
         DoubleBuffered = true; ResizeRedraw = true; TabStop = true;
         SetStyle(ControlStyles.Selectable | ControlStyles.StandardDoubleClick, true);
         AccessibleRole = AccessibleRole.Slider;
-        AccessibleDescription = "Colour offset: left green, right red, up yellow, down blue. Arrow keys adjust; Shift makes larger steps; Home resets.";
+        AccessibleDescription = "Color offset: left green, right red, up yellow, down blue. Arrow keys adjust; Shift makes larger steps; Home resets.";
         SetValue(0, 0);
     }
 

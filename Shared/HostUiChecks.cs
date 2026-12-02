@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Reflection;
 
 namespace PerceptualColor.Controls;
 
@@ -11,27 +12,17 @@ internal static class FluentUiChecks
     private static extern bool GetKeyboardState([Out] byte[] state);
     [DllImport("user32.dll")]
     private static extern bool SetKeyboardState(byte[] state);
+    private static readonly MethodInfo processCmdKey = typeof(Control).GetMethod("ProcessCmdKey", BindingFlags.NonPublic | BindingFlags.Instance)!;
 
     internal static void Key(Control control, Keys key)
     {
         control.Focus();
-        var savedState = new byte[256];
-        if (!GetKeyboardState(savedState)) throw new InvalidOperationException("Cannot read the test thread's keyboard state.");
-        var simulatedState = (byte[])savedState.Clone();
-        // PreProcessMessage reads thread-local modifier state. A key held by
-        // the test operator must not turn a synthetic Down into Ctrl+Down.
-        foreach (int modifier in new[] { 0x10, 0x11, 0x12, 0xA0, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5 }) simulatedState[modifier] = 0;
-        if ((key & Keys.Shift) != 0) simulatedState[0x10] = 0x80;
-        if ((key & Keys.Control) != 0) simulatedState[0x11] = 0x80;
-        if ((key & Keys.Alt) != 0) simulatedState[0x12] = 0x80;
-        if (!SetKeyboardState(simulatedState)) throw new InvalidOperationException("Cannot set the test thread's keyboard state.");
-        try
-        {
-            var message = Message.Create(control.Handle, 0x100, (nint)(key & Keys.KeyCode), 0);
-            // Match message-loop preprocessing for the actual numeric edit child.
-            if (!control.PreProcessMessage(ref message)) SendMessage(control.Handle, 0x100, (nint)(key & Keys.KeyCode), 0);
-        }
-        finally { SetKeyboardState(savedState); }
+        var message = Message.Create(control.Handle, 0x100, (nint)(key & Keys.KeyCode), 0);
+        // Route the exact simulated command through the real edit child and its
+        // parents. PreProcessMessage rebuilds modifiers from live keyboard state,
+        // which can change while the operator uses another application.
+        if (!(bool)processCmdKey.Invoke(control, [message, key])!)
+            SendMessage(control.Handle, 0x100, (nint)(key & Keys.KeyCode), 0);
         Application.DoEvents();
     }
 

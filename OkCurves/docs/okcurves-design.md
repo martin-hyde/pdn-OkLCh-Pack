@@ -2,9 +2,9 @@
 
 ## 1. objective
 
-Provide an Oklab/Oklch curves adjustment that retains the appearance and interaction model of paint.net's built-in Curves dialog and the transfer-map approach associated with Curves+. The plugin should feel like an expanded Curves adjustment, not a miniature colour-grading application.
+Provide an Oklab/Oklch curves adjustment that retains the appearance and interaction model of paint.net's built-in Curves dialog and the transfer-map approach associated with Curves+. The plugin should feel like an expanded Curves adjustment, not a miniature color-grading application.
 
-Use the perceptual adjustments suite's shared colour conversion, gamut mapping and rendering infrastructure. The default map is perceptual lightness, with additional maps exposed through a single dropdown.
+Use the perceptual adjustments suite's shared color conversion, gamut mapping and rendering infrastructure. The default map is perceptual lightness, with additional maps exposed through a single dropdown.
 
 The screenshot supplied for the design is the visual reference: a transfer-map dropdown, square graph, channel checkboxes, control-point instructions, and Reset / OK / Cancel buttons. No particular Curves+ implementation or SDK capability is assumed.
 
@@ -33,11 +33,11 @@ The screenshot supplied for the design is the visual reference: a transfer-map d
 └──────────────────────────────────────┘
 ```
 
-The graph remains square when the dialog is resized. Use the host theme, a restrained four-division grid, and high-contrast curves. The default view contains no colour wheels, separate grading panels or secondary curve editors.
+The graph remains square when the dialog is resized. Use the host theme, a restrained four-division grid, and high-contrast curves. The default view contains no color wheels, separate grading panels or secondary curve editors.
 
-For hue-dependent maps, replace the horizontal axis labels with a continuous hue strip and degree markings. For signed and multiplier maps, place the neutral line at the centre. A vertical chroma or lightness legend may be added if useful, without displacing the graph.
+For hue-dependent maps, replace the horizontal axis labels with a continuous hue strip and degree markings. For signed and multiplier maps, place the neutral line at the center. A vertical chroma or lightness legend may be added if useful, without displacing the graph.
 
-The selected transfer map determines the active adjustment, the graph axes, identity line, histogram and channel checkboxes. Changing maps retains each map's draft points for the duration of the dialog, but **only the selected map is applied**. This is a deliberate v1 simplification: combining different maps requires applying the plugin more than once. In the two-channel opponent-colour map, both channel curves are applied together.
+The selected transfer map determines the active adjustment, the graph axes, identity line, histogram and channel checkboxes. Changing maps retains each map's draft points for the duration of the dialog, but **only the selected map is applied**. This is a deliberate v1 simplification: combining different maps requires applying the plugin more than once. In the two-channel opponent-color map, both channel curves are applied together.
 
 ### example: hue-dependent chroma
 
@@ -58,7 +58,7 @@ The left and right endpoints of hue-dependent maps represent the same hue. Movin
 
 ### primary controls
 
-| control | behaviour |
+| control | behavior |
 |---|---|
 | transfer map | selects one input/output mapping or the opponent-channel group |
 | curve graph | click to add points; drag to move them; right-click to delete interior points |
@@ -92,17 +92,17 @@ The dropdown is the central organizing feature. Use explicit input → output na
 
 The dropdown should group direct curves first and cross-component curves by their input component. The proposed numeric bounds target sRGB images; they are display and editing ranges, not universal Oklab gamut bounds. The internal lightness scale is 0–1.
 
-The opponent-channel group is an Oklab operation, not an Oklch operation. Its two curves are independently editable and share a signed coordinate range. It can intentionally introduce a colour cast into neutral pixels, unlike hue rotation or chroma multiplication.
+The opponent-channel group is an Oklab operation, not an Oklch operation. Its two curves are independently editable and share a signed coordinate range. It can intentionally introduce a color cast into neutral pixels, unlike hue rotation or chroma multiplication.
 
 Do not include a conventional RGB mode initially: paint.net already has one. A compatibility mode could be added later if there is a demonstrated workflow benefit.
 
 ### why offset and multiplier curves?
 
-A direct hue → hue mapping plotted as absolute output hue would have an awkward discontinuity at 360°. Plotting a rotation instead produces a natural zero-centred graph and permits smooth adjustments across red.
+A direct hue → hue mapping plotted as absolute output hue would have an awkward discontinuity at 360°. Plotting a rotation instead produces a natural zero-centered graph and permits smooth adjustments across red.
 
-Chroma cross-maps use a multiplier, not an absolute destination chroma. An absolute destination would flatten colour differences and colourize some neutral pixels. A multiplier preserves relative differences until gamut mapping intervenes.
+Chroma cross-maps use a multiplier, not an absolute destination chroma. An absolute destination would flatten color differences and colorize some neutral pixels. A multiplier preserves relative differences until gamut mapping intervenes.
 
-Lightness cross-maps use additive offsets, rather than forcing all colours of a given hue to the same brightness.
+Lightness cross-maps use additive offsets, rather than forcing all colors of a given hue to the same brightness.
 
 The familiar diagonal remains appropriate for direct lightness, chroma and opponent-channel transfer functions.
 
@@ -142,9 +142,9 @@ Hue is undefined at zero chroma. For hue-dependent adjustments, blend the adjust
 w = smoothstep(0.001, 0.02, C)
 ```
 
-For hue offset and lightness offset maps, multiply the offset by `w`. For hue-dependent chroma multipliers, interpolate from 1 to the requested multiplier using `w`. This avoids arbitrary colour-dependent changes and visible speckling in nearly neutral regions. The thresholds should be validated visually.
+For hue offset and lightness offset maps, multiply the offset by `w`. For hue-dependent chroma multipliers, interpolate from 1 to the requested multiplier using `w`. This avoids arbitrary color-dependent changes and visible speckling in nearly neutral regions. The thresholds should be validated visually.
 
-Hue rotations must not colourize neutral pixels. Chroma multipliers likewise preserve zero chroma. For the direct chroma curve, lock its first point at `(0,0)` in v1; adding chroma to grayscale requires an explicit hue assignment and belongs in a separate colourization tool. The opponent-channel map is the intentional exception.
+Hue rotations must not colorize neutral pixels. Chroma multipliers likewise preserve zero chroma. For the direct chroma curve, lock its first point at `(0,0)` in v1; adding chroma to grayscale requires an explicit hue assignment and belongs in a separate colorization tool. The opponent-channel map is the intentional exception.
 
 ### gamut handling
 
@@ -189,7 +189,7 @@ Use a subtle fill beneath the curve. Ignore fully transparent pixels and respect
 
 ### axis previews
 
-Generate hue strips using Oklch at a fixed reference lightness and chroma, gamut mapped into the display space. They are hue-coordinate legends, not a preview of the selected image. Signed opponent maps may use muted opposing-colour labels or axis tints; do not suggest these axes are literal RGB channels.
+Generate hue strips using Oklch at a fixed reference lightness and chroma, gamut mapped into the display space. They are hue-coordinate legends, not a preview of the selected image. Signed opponent maps may use muted opposing-color labels or axis tints; do not suggest these axes are literal RGB channels.
 
 ## 6. rendering pipeline
 
@@ -207,7 +207,7 @@ flowchart TD
     I --> J[Preserve alpha and write pixel]
 ```
 
-An identity map must return the source pixel byte-for-byte, without a colour-space round trip.
+An identity map must return the source pixel byte-for-byte, without a color-space round trip.
 
 ### reference pseudocode
 
@@ -234,7 +234,7 @@ render(pixel, state):
     return pack(rgb, pixel.alpha)
 ```
 
-The evaluator returns a target Oklch representation even for the opponent-channel map. For zero chroma, the chosen internal hue is immaterial. If the host supplies premultiplied data, convert to straight RGB before the colour transform and repremultiply when required.
+The evaluator returns a target Oklch representation even for the opponent-channel map. For zero chroma, the chosen internal hue is immaterial. If the host supplies premultiplied data, convert to straight RGB before the color transform and repremultiply when required.
 
 ## 7. performance and shared backend
 
@@ -246,11 +246,11 @@ The evaluator returns a target Oklch representation even for the opponent-channe
 | gamut boundary | shared lightness/hue LUT with conservative correction or exact fallback |
 | histogram | cached parallel accumulation using thread-local bins |
 | interactive preview | immutable parameter snapshots, cancellable rendering, reuse prepared LUTs |
-| identity operation | exact source copy, skip colour-space conversion |
+| identity operation | exact source copy, skip color-space conversion |
 
 Use float32 or better throughout rendering; quantize only at the output. Reuse source Oklab/Oklch data where the host's rendering model permits, but benchmark the memory cost before caching full-resolution float buffers. Never derive the output histogram or image from an already quantized previous preview.
 
-The shared backend should expose conversion, gamut boundary estimation, hue wrapping, achromatic gating and identity checks. The curve editor and interpolator can be a separate reusable component. Host-specific rendering and UI code should not be mixed into the colour math.
+The shared backend should expose conversion, gamut boundary estimation, hue wrapping, achromatic gating and identity checks. The curve editor and interpolator can be a separate reusable component. Host-specific rendering and UI code should not be mixed into the color math.
 
 The exact paint.net effect API, custom-dialog support and GPU path have not been verified. CPU reference rendering is sufficient for the first implementation; GPU acceleration can follow if supported and demonstrably useful.
 
@@ -272,23 +272,23 @@ Multiple simultaneously active cross-maps, curve presets, import/export and an o
 | test | required result |
 |---|---|
 | identity | each neutral map produces byte-identical pixels including alpha |
-| grayscale ramp | lightness curve behaves as specified without colour casts |
+| grayscale ramp | lightness curve behaves as specified without color casts |
 | non-monotonic lightness curve | tonal inversions remain possible; interpolation does not overshoot segments |
 | chroma curve origin | grayscale pixels remain grayscale |
 | hue rotation | in-gamut output retains lightness and chroma within numerical tolerance |
 | hue seam | curve value and first derivative match at 0/360°; no visible red seam |
-| low-chroma hue mask | no colour-dependent lightness speckling in nearly neutral pixels |
+| low-chroma hue mask | no color-dependent lightness speckling in nearly neutral pixels |
 | hue → chroma | 0× fully desaturates sufficiently chromatic pixels in the selected hue range; neutral regions remain unchanged |
-| hue → lightness | targeted colours change lightness without unrelated hue shifts |
+| hue → lightness | targeted colors change lightness without unrelated hue shifts |
 | opponent channels | a/b remapping can tint neutral pixels intentionally |
-| gamut boundary | saturated target colours return in-gamut RGB; hue preserved where defined |
+| gamut boundary | saturated target colors return in-gamut RGB; hue preserved where defined |
 | endpoints | black/white clipping is intentional; no NaN, infinity or division by zero |
 | transparency | alpha remains unchanged; transparent pixels do not pollute histogram |
 | map switching | draft points persist, only selected map affects preview and final rendering |
 | interaction | deletion, reset, dragging, keyboard editing and resize work consistently |
 | preview parity | committed output matches final preview for identical parameters |
 
-Test on colour wheels, smooth gradients, photographs of skin and foliage, neon-coloured artwork, low-chroma textures and transparent assets. Compare LUT rendering with direct high-precision evaluation. Establish tolerances and performance targets using real test images instead of assuming a particular host rendering speed.
+Test on color wheels, smooth gradients, photographs of skin and foliage, neon-colored artwork, low-chroma textures and transparent assets. Compare LUT rendering with direct high-precision evaluation. Establish tolerances and performance targets using real test images instead of assuming a particular host rendering speed.
 
 ## 10. design principles
 

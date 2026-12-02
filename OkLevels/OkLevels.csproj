@@ -16,15 +16,34 @@
     <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackedShaderDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\obj\$(Configuration)\packedshader'))</PackedShaderDirectory>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="okLevels.png" />
-    <Compile Remove="Checks\**;HostChecks\**" />
+    <Compile Remove="Checks\**;HostChecks\**;ShaderCompiler\**" />
     <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
-    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" />
+    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" ExcludeAssets="analyzers" />
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="ILRepack" Version="2.0.48" PrivateAssets="all" GeneratePathProperty="true" />
   </ItemGroup>
+  <ItemGroup>
+    <_PackedShaderInputs Include="$(MSBuildProjectFullPath);LevelsShader.cs;Core\LevelsSettings.cs;..\Shared\ShaderColor.cs;ShaderCompiler\*.cs;ShaderCompiler\*.csproj" />
+    <EmbeddedResource Include="$(PackedShaderDirectory)\LevelsShader.br" LogicalName="OkLevels.LevelsShader.br" />
+  </ItemGroup>
+  <Target Name="GeneratePackedShader" BeforeTargets="PrepareResources"
+          Inputs="@(_PackedShaderInputs)"
+          Outputs="$(PackedShaderDirectory)\LevelsShader.br;$(PackedShaderDirectory)\OkLevels.LevelsShader.g.cs;$(PackedShaderDirectory)\LevelsShader.ready">
+    <PropertyGroup>
+      <_ShaderDotNetHost>$([System.IO.Path]::GetFullPath('$(MSBuildToolsPath)\..\..\dotnet.exe'))</_ShaderDotNetHost>
+    </PropertyGroup>
+    <Exec Command="&quot;$(_ShaderDotNetHost)&quot; run --project &quot;$(MSBuildProjectDirectory)\ShaderCompiler\OkLevels.ShaderCompiler.csproj&quot; -c $(Configuration) -- &quot;$(PackedShaderDirectory)&quot; &quot;$(MSBuildProjectDirectory)\ShaderCompiler\obj\generated&quot;" />
+  </Target>
+  <Target Name="IncludePackedShader" BeforeTargets="CoreCompile" DependsOnTargets="GeneratePackedShader">
+    <ItemGroup>
+      <Compile Include="$(PackedShaderDirectory)\OkLevels.LevelsShader.g.cs" />
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.Filename)').StartsWith('ComputeSharp.D2D1.'))" />
+    </ItemGroup>
+  </Target>
   <Target Name="BundlePlugin" AfterTargets="Build" Condition="'$(BundlePlugin)' == 'true'">
     <ItemGroup>
       <_Linker Include="$(PkgMicrosoft_NET_ILLink_Tasks)\tools\*\illink.dll" />

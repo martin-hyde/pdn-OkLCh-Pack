@@ -2,7 +2,7 @@
 
 Perceptual black-and-white conversion for paint.net 5.2+ on Windows x64. Open **Adjustments → okB&W**. The default removes chroma while preserving Oklab lightness within 8-bit quantization; colored pixels become gray, while existing gray pixels pass through exactly.
 
-The dialog uses Fluent-style controls and compact number boxes within paint.net's dialog framework. Original-colour and monochrome sample strips show eight equal-lightness example hues and their current conversion. The result strip updates with the controls; the samples illustrate the settings rather than sampling the document.
+The dialog uses Fluent-style controls and compact number boxes within paint.net's dialog framework. Original-color and monochrome sample strips show eight equal-lightness example hues and their current conversion. The result strip updates with the controls; the samples illustrate the settings rather than sampling the document.
 
 ## Controls
 
