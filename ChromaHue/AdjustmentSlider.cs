@@ -1,10 +1,11 @@
+using PerceptualColor.Controls;
 using System.ComponentModel;
 using System.Globalization;
 using PerceptualColor;
 
 namespace ChromaHue;
 
-// A narrow color track and pointed thumb matching paint.net's adjustment dialog.
+// A narrow color track with the pack's shared Fluent thumb.
 // Numeric inputs remain the precise, keyboard-friendly alternative.
 internal sealed class AdjustmentSlider : Control
 {
@@ -36,7 +37,7 @@ internal sealed class AdjustmentSlider : Control
 
     private int Neutral => neutral;
     private float DpiScale => DeviceDpi / 96f;
-    private int Edge => (int)Math.Round(6 * DpiScale);
+    private int Edge => (int)Math.Round(10 * DpiScale);
     private int Travel => Math.Max(1, Width - 2 * Edge - 1);
 
     protected override void OnPaint(PaintEventArgs e)
@@ -55,10 +56,7 @@ internal sealed class AdjustmentSlider : Control
         e.Graphics.DrawImage(ramp, new Rectangle(Edge, cy - thickness / 2, Travel + 1, thickness), 0, 0, ramp.Width, 1, GraphicsUnit.Pixel);
         e.Graphics.Restore(drawingState);
         int cx = Edge + (int)Math.Round((Value - minimum) / (double)(maximum - minimum) * Travel);
-        int half = (int)Math.Round(5 * DpiScale), top = cy - (int)Math.Round(8 * DpiScale), bottom = cy + (int)Math.Round(8 * DpiScale);
-        Point[] thumb = [new(cx - half, top), new(cx + half, top), new(cx + half, bottom - half), new(cx, bottom), new(cx - half, bottom - half)];
-        using var brush = new SolidBrush(Enabled ? SystemColors.Highlight : SystemColors.GrayText);
-        e.Graphics.FillPolygon(brush, thumb);
+        FluentDesign.DrawThumb(this, e.Graphics, cx, cy);
         if (Focused && ShowFocusCues) ControlPaint.DrawFocusRectangle(e.Graphics, new Rectangle(0, 0, Width - 1, Height - 1));
     }
 
@@ -92,10 +90,10 @@ internal sealed class AdjustmentSlider : Control
         base.OnKeyDown(e);
         switch (e.KeyCode)
         {
-            case Keys.Left: case Keys.Down: Value--; break;
-            case Keys.Right: case Keys.Up: Value++; break;
-            case Keys.PageDown: Value -= 10; break;
-            case Keys.PageUp: Value += 10; break;
+            case Keys.Left: case Keys.Down: Value = KeyboardValue.Step(Value, minimum, maximum, -1); break;
+            case Keys.Right: case Keys.Up: Value = KeyboardValue.Step(Value, minimum, maximum, 1); break;
+            case Keys.PageDown: Value = KeyboardValue.Step(Value, minimum, maximum, -10); break;
+            case Keys.PageUp: Value = KeyboardValue.Step(Value, minimum, maximum, 10); break;
             case Keys.Home: Value = minimum; break;
             case Keys.End: Value = maximum; break;
             default: return;

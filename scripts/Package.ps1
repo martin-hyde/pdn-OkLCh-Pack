@@ -11,7 +11,10 @@ if (-not (Test-Path -LiteralPath $SevenZipPath -PathType Leaf)) {
 $definitions = @(
     @{ Project = 'ChromaHue'; Name = 'ChromaHue'; Runtime = 'bundled' },
     @{ Project = 'OkLevels'; Name = 'okLevels'; Runtime = 'bundled' },
-    @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = '' }
+    @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = '' },
+    @{ Project = 'OkBalance'; Name = 'okBalance'; Runtime = '' },
+    @{ Project = 'LightnessContrast'; Name = 'LightnessContrast'; Runtime = '' },
+    @{ Project = 'OkBW'; Name = 'OkBW'; Runtime = '' }
 )
 $entries = @()
 $versions = @()
@@ -22,7 +25,7 @@ foreach ($item in $definitions) {
     $entries += @{ Source = Join-Path $runtime "$($item.Name).dll"; Name = "OkLCh-Pack/$($item.Name).dll" }
 }
 if (@($versions | Select-Object -Unique).Count -ne 1) {
-    throw 'All three plugin projects must have the same release version.'
+    throw 'All plugin projects must have the same release version.'
 }
 $entries += @{ Source = Join-Path $root 'INSTALL.txt'; Name = 'Install.txt' }
 $entries += @{ Source = Join-Path $root 'LICENSE.md'; Name = 'license.txt' }
@@ -36,6 +39,10 @@ if ([IO.Path]::GetExtension($output) -ne '.7z') { throw 'OutputPath must use the
 foreach ($entry in $entries) {
     if (-not (Test-Path -LiteralPath $entry.Source -PathType Leaf)) { throw "Missing package input: $($entry.Source)" }
     if ([IO.Path]::GetFullPath($entry.Source) -eq $output) { throw 'Output cannot replace a package input.' }
+    if ([IO.Path]::GetExtension($entry.Source) -eq '.dll') {
+        $builtVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($entry.Source).ProductVersion.Split('+')[0]
+        if ($builtVersion -ne $versions[0]) { throw "Rebuild stale package input: $($entry.Source) (expected $($versions[0]), found $builtVersion)." }
+    }
 }
 $stage = Join-Path $root ('.build-tools/package-' + [Guid]::NewGuid().ToString('N'))
 foreach ($entry in $entries) {
@@ -53,5 +60,5 @@ try {
     & $SevenZipPath t $temporary | Out-Host
     if ($LASTEXITCODE -ne 0) { throw '7-Zip archive verification failed.' }
 } finally { Pop-Location }
-Move-Item -LiteralPath $temporary -Destination $output -Force
+[IO.File]::Move($temporary, $output, $true)
 Get-FileHash -LiteralPath $output -Algorithm SHA256

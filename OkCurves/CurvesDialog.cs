@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using OkCurves.Core;
 using PaintDotNet;
 using PaintDotNet.ComponentModel;
@@ -36,11 +37,12 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
     {
         image = analysis;
         this.presetDirectory = presetDirectory ?? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "okCurves", "Presets");
-        Text = "okCurves"; Font = new Font("Segoe UI", 9);
+        Text = "okCurves"; FluentDesign.Initialize(this);
         AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new(500, 730); MinimumSize = new(450, 630);
         ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; MinimizeBox = false;
-        Padding = new(14);
+        Padding = new(16);
         BuildLayout();
+        FluentDesign.Apply(this);
         map.AccessibleName = "Transfer map"; interpolation.AccessibleName = "Interpolation";
         tool.AccessibleName = "Drawing tool"; presets.AccessibleName = "Preset";
         map.SelectedIndexChanged += (_, _) =>
@@ -103,8 +105,8 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
         presetRow.ColumnStyles.Add(new(SizeType.AutoSize)); presetRow.ColumnStyles.Add(new(SizeType.AutoSize));
         presetRow.Controls.Add(new Label { Text = "Preset", AutoSize = true, Margin = new(0, 6, 8, 0) }, 0, 0);
         presets.Dock = DockStyle.Fill; presetRow.Controls.Add(presets, 1, 0);
-        var save = new Button { Text = "Save…", AutoSize = true }; save.Click += (_, _) => SavePreset();
-        var manage = new Button { Text = "⋯", Width = 32, AccessibleName = "Preset options" };
+        var save = new FluentButton { Text = "Save…", AutoSize = true }; save.Click += (_, _) => SavePreset();
+        var manage = new FluentButton { Text = "⋯", Width = 32, AccessibleName = "Preset options" };
         manage.Click += (_, _) => ShowPresetMenu(manage);
         presetRow.Controls.Add(save, 2, 0); presetRow.Controls.Add(manage, 3, 0); root.Controls.Add(presetRow, 0, 2);
         var tools = new FlowLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, WrapContents = false, Margin = new(0, 4, 0, 3) };
@@ -119,9 +121,9 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
         var footer = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, Margin = new(0, 8, 0, 0) };
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.AutoSize));
-        var reset = new Button { Text = "Reset", Width = 78 }; reset.Click += (_, _) => Reset();
-        var ok = new Button { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
+        var reset = new FluentButton { Text = "Reset", Width = 78 }; reset.Click += (_, _) => Reset();
+        var ok = new FluentButton { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
+        var cancel = new FluentButton { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
         footer.Controls.Add(reset, 0, 0); footer.Controls.Add(ok, 2, 0); footer.Controls.Add(cancel, 3, 0);
         root.Controls.Add(footer, 0, 7); AcceptButton = ok; CancelButton = cancel; Controls.Add(root);
     }
@@ -267,9 +269,10 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
         using var dialog = new Form { Text = "Save curve preset", ClientSize = new(330, 108), Font = Font,
             StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false };
         var name = new TextBox { Left = 16, Top = 16, Width = 298, MaxLength = 100, PlaceholderText = "Preset name", AccessibleName = "Preset name" };
-        var save = new Button { Text = "Save", Left = 152, Top = 62, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Left = 238, Top = 62, DialogResult = DialogResult.Cancel };
+        var save = new FluentButton { Text = "Save", Left = 152, Top = 62, DialogResult = DialogResult.OK };
+        var cancel = new FluentButton { Text = "Cancel", Left = 238, Top = 62, DialogResult = DialogResult.Cancel };
         dialog.Controls.AddRange([name, save, cancel]); dialog.AcceptButton = save; dialog.CancelButton = cancel;
+        FluentDesign.Initialize(dialog); FluentDesign.Apply(dialog);
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         RunPresetAction(() =>
         {

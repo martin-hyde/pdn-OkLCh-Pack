@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>LightnessContrast</AssemblyName>
+    <RootNamespace>LightnessContrast</RootNamespace>
+    <Version>2.0.0</Version>
+    <Authors>MartinHyde</Authors>
+    <Company>MartinHyde</Company>
+    <Product>LightnessContrast</Product>
+    <Description>Perceptual lightness, exposure and contrast for paint.net</Description>
+    <Copyright>Copyright © 2026 MartinHyde</Copyright>
+    <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="LightnessContrast.png" />
+    <Compile Remove="Checks\**;HostChecks\**" />
+    <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
+    <Compile Include="../Shared/OklabTone.cs" Link="Shared/OklabTone.cs" />
+    <Compile Include="../Shared/PixelKernel.cs" Link="Shared/PixelKernel.cs" />
+    <Compile Include="../Shared/BitmapTileRenderer.cs" Link="Shared/BitmapTileRenderer.cs" />
+    <Compile Include="../Shared/ToneSlider.cs" Link="Shared/ToneSlider.cs" />
+    <Compile Include="../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/FluentDesign.cs" Link="Shared/FluentDesign.cs" />
+  </ItemGroup>
+</Project>

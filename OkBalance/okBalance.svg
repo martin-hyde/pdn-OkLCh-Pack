@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">okBalance</title>
+  <desc id="desc">Three colour wheels with cool shadow, neutral midtone and warm highlight controls.</desc>
+  <defs>
+    <g id="wheel" fill="none" stroke-width="3.2">
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#d2de72"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#ffc16e" transform="rotate(45)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#ff8178" transform="rotate(90)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#e291db" transform="rotate(135)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#78b5ff" transform="rotate(180)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#6bd9d5" transform="rotate(225)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#7de2a2" transform="rotate(270)"/>
+      <path d="M-2.736-7.518 A8 8 0 0 1 2.736-7.518" stroke="#b6df8a" transform="rotate(315)"/>
+      <path d="M-4.5 0H4.5 M0-4.5V4.5" stroke="#536477" stroke-width="1.2"/>
+    </g>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="13" fill="#192735"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="12.25" fill="none" stroke="#536477" stroke-width="1.5"/>
+  <!-- Shadows: a cool offset below the neutral centre. -->
+  <use href="#wheel" x="20" y="22"/>
+  <circle cx="18.5" cy="24.5" r="2.8" fill="#78b5ff" stroke="#192735" stroke-width="1.3"/>
+  <!-- Highlights: a warm offset above the neutral centre. -->
+  <use href="#wheel" x="44" y="22"/>
+  <circle cx="45.5" cy="19.5" r="2.8" fill="#ffc16e" stroke="#192735" stroke-width="1.3"/>
+  <!-- Midtones: a neutral centre, matching the suite's midpoint marker. -->
+  <use href="#wheel" x="32" y="43"/>
+  <circle cx="32" cy="43" r="2.8" fill="#f1f6fa" stroke="#192735" stroke-width="1.3"/>
+</svg>

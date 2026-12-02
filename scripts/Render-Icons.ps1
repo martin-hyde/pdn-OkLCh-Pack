@@ -8,7 +8,7 @@ $profile = $env:INKSCAPE_PROFILE_DIR
 try {
     $env:INKSCAPE_PROFILE_DIR = Join-Path $root '.build-tools/inkscape'
     New-Item -ItemType Directory -Path $env:INKSCAPE_PROFILE_DIR -Force | Out-Null
-    foreach ($icon in @(@('ChromaHue', 'ChromaHue'), @('OkLevels', 'okLevels'), @('OkCurves', 'okCurves'))) {
+    foreach ($icon in @(@('ChromaHue', 'ChromaHue'), @('OkLevels', 'okLevels'), @('OkCurves', 'okCurves'), @('OkBalance', 'okBalance'), @('LightnessContrast', 'LightnessContrast'), @('OkBW', 'OkBW'))) {
         $source = Join-Path $root "$($icon[0])/$($icon[1]).svg"
         $output = Join-Path $root "$($icon[0])/$($icon[1]).png"
         & $InkscapePath $source --export-type=png --export-width=32 --export-height=32 "--export-filename=$output"

@@ -16,7 +16,7 @@ $chromaGpu = $env:CHROMAHUE_GPU_CHECK
 $chromaBenchmark = $env:CHROMAHUE_BENCHMARK
 $levelsGpu = $env:OKLEVELS_GPU_CHECK
 try {
-    foreach ($name in @('ChromaHue', 'OkLevels', 'OkCurves')) {
+    foreach ($name in @('ChromaHue', 'OkLevels', 'OkCurves', 'OkBalance', 'LightnessContrast', 'OkBW')) {
         if (-not $SkipBuild) { Invoke-DotNet @('build', "$name/$name.csproj", '-c', 'Release', '-p:BundlePlugin=true') }
         Invoke-DotNet @('run', '--project', "$name/Checks", '-c', 'Release')
     }
@@ -35,6 +35,9 @@ try {
             [Environment]::SetEnvironmentVariable($item[2], $null, 'Process')
         }
         Invoke-DotNet @('run', '--project', 'OkCurves/HostChecks', '-c', 'Release', '--', $PaintNetDirectory, 'OkCurves/artifacts')
+        Invoke-DotNet @('run', '--project', 'OkBalance/HostChecks', '-c', 'Release', '--', $PaintNetDirectory, 'OkBalance/artifacts')
+        Invoke-DotNet @('run', '--project', 'LightnessContrast/HostChecks', '-c', 'Release', '--', $PaintNetDirectory, 'LightnessContrast/artifacts')
+        Invoke-DotNet @('run', '--project', 'OkBW/HostChecks', '-c', 'Release', '--', $PaintNetDirectory, 'OkBW/artifacts')
     }
 } finally {
     $env:DOTNET_ReadyToRun = $readyToRun

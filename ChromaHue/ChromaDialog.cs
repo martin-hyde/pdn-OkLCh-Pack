@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using ChromaHue.Core;
 using PaintDotNet;
 using PaintDotNet.ComponentModel;
@@ -15,7 +16,7 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
     private readonly ComboBox preservation = new() { DropDownStyle = ComboBoxStyle.DropDownList, Width = 170 };
     private readonly CheckBox warning = new() { Text = "Show gamut warning", AutoSize = true };
     private readonly Label status = new() { AutoSize = true, MaximumSize = new(326, 0), Margin = new(0, 6, 0, 6) };
-    private readonly Button advancedToggle = new() { Text = "▸ Advanced adjustments", AutoSize = true, FlatStyle = FlatStyle.Flat };
+    private readonly Button advancedToggle = new FluentButton() { Text = "▸ Advanced adjustments", AutoSize = true, FlatStyle = FlatStyle.Flat };
     private readonly TableLayoutPanel advanced = new() { AutoSize = true, ColumnCount = 2, Dock = DockStyle.Fill };
     private readonly System.Windows.Forms.Timer previewTimer = new() { Interval = 40 };
     private readonly System.Windows.Forms.Timer warningTimer = new() { Interval = 220 };
@@ -28,11 +29,12 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
     public ChromaDialog(GamutAnalysis? analysis = null)
     {
         image = analysis;
-        Text = "Chroma / Hue"; Font = new Font("Segoe UI", 9);
+        Text = "Chroma / Hue"; FluentDesign.Initialize(this);
         AutoScaleMode = AutoScaleMode.Dpi; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
-        ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; Padding = new(8);
+        ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; Padding = new(16);
         BuildLayout();
+        FluentDesign.Apply(this);
         preservation.SelectedIndexChanged += (_, _) => Change(() => settings = settings with { Preservation = (ChromaPreservation)preservation.SelectedIndex });
         warning.CheckedChanged += (_, _) => Change(() => { });
         advancedToggle.Click += (_, _) => { showAdvanced = !showAdvanced; SyncControls(); };
@@ -47,10 +49,10 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
 
     private void BuildLayout()
     {
-        var root = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Dock = DockStyle.Fill, MinimumSize = new(330, 0) };
+        var root = new TableLayoutPanel { AutoSize = true, ColumnCount = 1, Dock = DockStyle.Fill, MinimumSize = new(380, 0) };
         var parameters = new TableLayoutPanel { AutoSize = true, ColumnCount = 3, Dock = DockStyle.Fill, Margin = new(0) };
         parameters.ColumnStyles.Add(new(SizeType.Percent, 100));
-        parameters.ColumnStyles.Add(new(SizeType.Absolute, 74)); parameters.ColumnStyles.Add(new(SizeType.Absolute, 26));
+        parameters.ColumnStyles.Add(new(SizeType.Absolute, 68)); parameters.ColumnStyles.Add(new(SizeType.Absolute, 34));
         string[] names = ["Hue", "Chroma", "Vibrance", "Lightness"];
         int[] min = [-180, 0, -100, -100], max = [180, 200, 100, 100];
         string[] help = ["Rotate Oklch hue. Positive angles rotate toward the positive b-axis.",
@@ -61,13 +63,13 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
         {
             int index = i;
             var label = Caption(names[i] + (i == 0 ? " (°)" : i is 1 or 2 ? " (%)" : ""));
-            label.Margin = new(0, i == 0 ? 0 : 4, 0, 0);
+            label.Margin = new(0, i == 0 ? 0 : 8, 0, 0);
             label.DoubleClick += (_, _) => SetParameter(index, index == 1 ? 100 : 0);
             var slider = sliders[i] = new AdjustmentSlider(min[i], max[i], i == 1 ? 100 : 0, i)
-                { Height = 24, Dock = DockStyle.Fill, Margin = new(0, 0, 6, 0), AccessibleName = names[i] + " slider" };
-            var number = numbers[i] = new NumericUpDown { Minimum = min[i], Maximum = max[i], Width = 68,
+                { Height = 28, Dock = DockStyle.Fill, Margin = new(0, 0, 6, 0), AccessibleName = names[i] + " slider" };
+            var number = numbers[i] = new FluentNumberBox { Minimum = min[i], Maximum = max[i], Width = 78,
                 AccessibleName = names[i], TextAlign = HorizontalAlignment.Right, Margin = new(3, 1, 3, 0) };
-            var resetParameter = new ParameterResetButton { Width = 22, Height = 22, Margin = new(2, 1, 0, 0),
+            var resetParameter = new ParameterResetButton { Width = 28, Height = 28, Margin = new(2, 1, 0, 0),
                 AccessibleName = "Reset " + names[i], Padding = new(0), UseVisualStyleBackColor = true };
             resetParameter.Click += (_, _) => SetParameter(index, index == 1 ? 100 : 0);
             slider.ValueChanged += (_, _) => SetParameter(index, slider.Value);
@@ -88,15 +90,15 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
         strips.Controls.Add(Caption("Original hue")); strips.Controls.Add(original);
         strips.Controls.Add(Caption("Adjusted hue")); strips.Controls.Add(adjusted);
         advanced.Controls.Add(strips, 0, 3); advanced.SetColumnSpan(strips, 2);
-        var reset = new Button { Text = "Reset", Width = 80, Margin = new(0, 8, 0, 0) };
+        var reset = new FluentButton { Text = "Reset", Width = 80, Margin = new(0, 8, 0, 0) };
         reset.Click += (_, _) => Change(() => { settings = new(); warning.Checked = false; });
         advanced.Controls.Add(reset, 0, 4); advanced.SetColumnSpan(reset, 2); root.Controls.Add(advanced);
         var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, AutoSize = true, Margin = new(0, 8, 0, 0) };
         footer.ColumnStyles.Add(new(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new(SizeType.Absolute, 92)); footer.ColumnStyles.Add(new(SizeType.Absolute, 92));
-        var ok = new Button { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
+        var ok = new FluentButton { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
         ok.Click += (_, _) => { previewTimer.Stop(); PublishPreview(); };
-        var cancel = new Button { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
+        var cancel = new FluentButton { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
         footer.Controls.Add(ok, 1, 0); footer.Controls.Add(cancel, 2, 0);
         root.Controls.Add(footer); Controls.Add(root); AcceptButton = ok; CancelButton = cancel;
     }

@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using OkLevels.Core;
 using PaintDotNet.Effects;
 using ImageFormat = System.Drawing.Imaging.ImageFormat;
@@ -22,6 +23,7 @@ internal static class Checks
         }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
+        FluentUiChecks.Run();
         var attribute = Attribute.GetCustomAttribute(typeof(OkLevelsEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         if (attribute?.Category != EffectCategory.Adjustment) throw new Exception("Plugin must be an adjustment.");
         var s = new LevelsSettings { Gamma = 2 };
@@ -31,7 +33,7 @@ internal static class Checks
         if (token.Settings.Gamma != 2) throw new Exception("Token clone changed the source.");
         using var dialog = new LevelsDialog(CreateFixture());
         dialog.Opacity = 0;
-        dialog.Show();
+        dialog.Show(); FluentUiChecks.CheckDialog(dialog);
         dialog.PerformLayout();
         WaitForHistogram(dialog);
         Save(dialog, Path.Combine(output, "okLevels-dialog.png"));
@@ -56,6 +58,18 @@ internal static class Checks
         var reset = Descendants(dialog).OfType<Button>().Single(c => c.Text == "Reset");
         reset.PerformClick(); WaitForHistogram(dialog);
         if (dialog.Token.Settings.Mode != ColorMode.Rgb || !dialog.Token.Settings.IsIdentity) throw new Exception("Reset must preserve color mode and restore neutral settings.");
+        inputBlack.Value = inputBlack.Maximum;
+        FluentUiChecks.Key(inputBlack.Controls.OfType<TextBox>().Single(), Keys.Up);
+        WaitForHistogram(dialog);
+        if (inputBlack.Value != 0 || dialog.Token.Settings.InputBlack != 0)
+            throw new Exception("Linked input-black endpoint did not wrap to its usable minimum.");
+        var inputWhite = Descendants(dialog).OfType<NumericUpDown>().Single(c => c.AccessibleName == "Input white point");
+        inputWhite.Value = inputWhite.Minimum;
+        FluentUiChecks.Key(inputWhite.Controls.OfType<TextBox>().Single(), Keys.Down);
+        WaitForHistogram(dialog);
+        if (inputWhite.Value != 255 || dialog.Token.Settings.InputWhite != 1)
+            throw new Exception("Linked input-white endpoint did not wrap to its usable maximum.");
+        reset.PerformClick(); WaitForHistogram(dialog);
         Descendants(dialog).OfType<Button>().Single(c => c.Text == "Auto").PerformClick();
         WaitForHistogram(dialog);
         double autoBlack = dialog.Token.Settings.InputBlack * 255, autoWhite = dialog.Token.Settings.InputWhite * 255;
@@ -63,7 +77,7 @@ internal static class Checks
             throw new Exception("Auto endpoints disagree with the displayed RGB values.");
         CheckSelectionAnalysis();
         using var options = new AutoOptionsDialog(new());
-        options.Opacity = 0; options.Show(); options.PerformLayout(); Save(options, Path.Combine(output, "okLevels-auto.png"));
+        options.Opacity = 0; options.Show(); FluentUiChecks.CheckDialog(options); options.PerformLayout(); Save(options, Path.Combine(output, "okLevels-auto.png"));
         Console.WriteLine("PASS: adjustment category, token snapshots, dialog creation and mode controls. Rendered dialog previews.");
         return 0;
     }

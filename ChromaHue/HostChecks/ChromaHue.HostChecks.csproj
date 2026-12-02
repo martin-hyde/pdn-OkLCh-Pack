@@ -11,4 +11,7 @@
   <Target Name="UseBundledPlugin" AfterTargets="Build" Condition="'$(UseBundledPlugin)' == 'true'">
     <Copy SourceFiles="..\bin\$(Configuration)\net11.0-windows\bundled\ChromaHue.dll" DestinationFolder="$(TargetDir)" />
   </Target>
+  <ItemGroup>
+    <Compile Include="../../Shared/HostUiChecks.cs" Link="Shared/HostUiChecks.cs" />
+  </ItemGroup>
 </Project>

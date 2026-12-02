@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using ChromaHue.Core;
 using PaintDotNet.Effects;
 using ImageFormat = System.Drawing.Imaging.ImageFormat;
@@ -25,13 +26,14 @@ internal static class Checks
         }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
+        FluentUiChecks.Run();
         var attribute = Attribute.GetCustomAttribute(typeof(ChromaHueEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Require(attribute?.Category == EffectCategory.Adjustment, "Plugin must be an adjustment.");
         var token = new ChromaToken { Settings = new() { HueDegrees = 42 }, ShowGamutWarning = true };
         var clone = (ChromaToken)token.Clone(); clone.Settings = clone.Settings with { Chroma = 0 }; clone.ShowGamutWarning = false;
         Require(token.Settings.Chroma == 1 && token.ShowGamutWarning, "Clone changed original token.");
         using var dialog = new ChromaDialog(CreateFixture());
-        dialog.Opacity = 0; dialog.Show(); dialog.PerformLayout(); Pump(100);
+        dialog.Opacity = 0; dialog.Show(); FluentUiChecks.CheckDialog(dialog); dialog.PerformLayout(); Pump(100);
         Save(dialog, Path.Combine(output, "chroma-hue-dialog.png"));
         var toggle = Descendants(dialog).OfType<Button>().Single(c => c.Text.Contains("Advanced adjustments"));
         var warning = Descendants(dialog).OfType<CheckBox>().Single();
@@ -62,6 +64,15 @@ internal static class Checks
         Require(hue.Value == -179, "Arrow key failed.");
         SendMessage(slider.Handle, 0x100, (nint)Keys.End, 0); Pump(100);
         Require(hue.Value == 180, "End key failed.");
+        SendMessage(slider.Handle, 0x100, (nint)Keys.Right, 0); Pump(100);
+        Require(hue.Value == -180 && dialog.Token.Settings.HueDegrees == -180, "Hue slider maximum did not wrap.");
+        SendMessage(slider.Handle, 0x100, (nint)Keys.Down, 0); Pump(100);
+        Require(hue.Value == 180 && dialog.Token.Settings.HueDegrees == 180, "Hue slider minimum did not wrap.");
+        var hueEdit = hue.Controls.OfType<TextBox>().Single();
+        FluentUiChecks.Key(hueEdit, Keys.Up); Pump(100);
+        Require(hue.Value == -180 && slider.Value == -180 && dialog.Token.Settings.HueDegrees == -180, "Hue number maximum did not wrap/synchronize.");
+        FluentUiChecks.Key(hueEdit, Keys.Down); Pump(100);
+        Require(hue.Value == 180 && slider.Value == 180 && dialog.Token.Settings.HueDegrees == 180, "Hue number minimum did not wrap/synchronize.");
         SendMessage(slider.Handle, 0x201, 1, 0); SendMessage(slider.Handle, 0x202, 0, 0); Pump(100);
         Require(hue.Value == -180, "Mouse track start failed.");
         SendMessage(slider.Handle, 0x201, 1, slider.Width - 1); SendMessage(slider.Handle, 0x202, 0, slider.Width - 1); Pump(100);

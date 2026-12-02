@@ -1,6 +1,7 @@
+using PerceptualColor.Controls;
 namespace ChromaHue;
 
-internal sealed class ParameterResetButton : Button
+internal sealed class ParameterResetButton : FluentButton
 {
     protected override void OnPaint(PaintEventArgs e)
     {

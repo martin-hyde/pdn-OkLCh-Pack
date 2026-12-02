@@ -1,4 +1,4 @@
-OkLCh Pack 1.0.0 — Third-party notices
+OkLCh Pack 1.0.1 — Third-party notices
 
 Chroma / Hue and okLevels contain merged ComputeSharp components.
 The following license applies to those components.

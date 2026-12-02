@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using PerceptualColor;
 using OkLevels.Core;
 using PaintDotNet;
@@ -30,7 +31,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
     private readonly FlowLayoutPanel channels = new() { AutoSize = true, Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight };
     private readonly FlowLayoutPanel chromaRow = new() { AutoSize = true, Dock = DockStyle.Fill };
     private readonly TableLayoutPanel advanced = new() { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 4 };
-    private readonly Button advancedToggle = new() { Text = "▸ Advanced adjustments", AutoSize = true, FlatStyle = FlatStyle.Flat };
+    private readonly Button advancedToggle = new FluentButton() { Text = "▸ Advanced adjustments", AutoSize = true, FlatStyle = FlatStyle.Flat };
     private readonly LevelsGraph graph = new() { Dock = DockStyle.Fill, Margin = new(0) };
     private readonly Label status = new() { Text = "Loading…", AutoSize = false, Height = 18,
         MinimumSize = new(0, 18), AutoEllipsis = true, Dock = DockStyle.Fill };
@@ -51,12 +52,13 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
     public LevelsDialog(ImageAnalysis? analysis = null)
     {
         image = analysis;
-        Text = "okLevels"; Font = new Font("Segoe UI", 9);
+        Text = "okLevels"; FluentDesign.Initialize(this);
         AutoScaleMode = AutoScaleMode.Dpi; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
         ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent;
-        Padding = new(14);
+        Padding = new(16);
         BuildLayout();
+        FluentDesign.Apply(this);
         mode.SelectedIndexChanged += (_, _) => Change(() =>
         {
             settings = settings with { Mode = (ColorMode)mode.SelectedIndex };
@@ -105,7 +107,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
         colorRow.Controls.Add(Caption("Color space:")); mode.Width = 405; colorRow.Controls.Add(mode); root.Controls.Add(colorRow);
         var levels = new TableLayoutPanel { Width = 560, Height = 272, ColumnCount = 4, RowCount = 2, Margin = new(0, 12, 0, 0) };
         levels.ColumnStyles.Add(new(SizeType.Absolute, 153)); levels.ColumnStyles.Add(new(SizeType.Absolute, 190));
-        levels.ColumnStyles.Add(new(SizeType.Absolute, 100)); levels.ColumnStyles.Add(new(SizeType.Percent, 100));
+        levels.ColumnStyles.Add(new(SizeType.Absolute, 80)); levels.ColumnStyles.Add(new(SizeType.Percent, 100));
         levels.RowStyles.Add(new(SizeType.Absolute, 26)); levels.RowStyles.Add(new(SizeType.Percent, 100));
         levels.Controls.Add(Caption("Input histogram"), 0, 0); levels.Controls.Add(Caption("Input"), 1, 0);
         levels.Controls.Add(Caption("Output"), 2, 0); levels.Controls.Add(Caption("Output histogram"), 3, 0);
@@ -135,13 +137,13 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
         root.Controls.Add(advanced);
         status.Margin = new(0, 8, 0, 8); root.Controls.Add(status);
         var footer = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 6, AutoSize = true };
-        var auto = new Button { Text = "Auto", Width = 74 }; auto.Click += (_, _) => RunAuto();
-        var autoMenu = new Button { Text = "▾", Width = 26 }; autoMenu.Click += (_, _) => ShowAutoOptions(autoMenu);
-        var reset = new Button { Text = "Reset", Width = 78 };
+        var auto = new FluentButton { Text = "Auto", Width = 74 }; auto.Click += (_, _) => RunAuto();
+        var autoMenu = new FluentButton { Text = "▾", Width = 26 }; autoMenu.Click += (_, _) => ShowAutoOptions(autoMenu);
+        var reset = new FluentButton { Text = "Reset", Width = 78 };
         reset.Click += (_, _) => Change(() => settings = new() { Mode = settings.Mode });
-        var ok = new Button { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
+        var ok = new FluentButton { Text = "OK", Width = 86, DialogResult = DialogResult.OK };
         ok.Click += (_, _) => { previewTimer.Stop(); UpdateTokenFromDialog(); };
-        var cancel = new Button { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
+        var cancel = new FluentButton { Text = "Cancel", Width = 86, DialogResult = DialogResult.Cancel };
         footer.ColumnStyles.Add(new(SizeType.Absolute, 78)); footer.ColumnStyles.Add(new(SizeType.Absolute, 30));
         footer.ColumnStyles.Add(new(SizeType.Absolute, 84)); footer.ColumnStyles.Add(new(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new(SizeType.Absolute, 92)); footer.ColumnStyles.Add(new(SizeType.Absolute, 92));
@@ -170,7 +172,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
         var result = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         result.Items.AddRange(items); result.SelectedIndex = 0; return result;
     }
-    private static NumericUpDown Number(decimal min, decimal max, decimal value, int digits) => new()
+    private static NumericUpDown Number(decimal min, decimal max, decimal value, int digits) => new FluentNumberBox()
         { Minimum = min, Maximum = max, Value = value, DecimalPlaces = digits, Increment = digits == 2 ? .01m : digits == 1 ? .1m : 1, Width = 72 };
 
     protected override EffectConfigToken OnCreateInitialToken() => new LevelsToken();
@@ -230,9 +232,14 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
             bool rgb = settings.Mode == ColorMode.Rgb;
             decimal scale = rgb ? 255 : 100;
             foreach (var n in new[] { inputBlack, inputWhite, outputBlack, outputWhite })
-            { n.Maximum = scale; n.DecimalPlaces = rgb ? 0 : 1; n.Increment = rgb ? 1 : .1m; }
+            { n.Minimum = 0; n.Maximum = scale; n.DecimalPlaces = rgb ? 0 : 1; n.Increment = rgb ? 1 : .1m; }
             inputBlack.Value = (decimal)settings.InputBlack * scale; inputWhite.Value = (decimal)settings.InputWhite * scale;
             outputBlack.Value = (decimal)settings.OutputBlack * scale; outputWhite.Value = (decimal)settings.OutputWhite * scale;
+            // The opposite endpoint limits the usable range. Expose those bounds
+            // to the number boxes so keyboard wrapping cannot stick at a clamp.
+            decimal gap = rgb ? 1 : .1m;
+            inputBlack.Maximum = inputWhite.Value - gap; inputWhite.Minimum = inputBlack.Value + gap;
+            outputBlack.Maximum = outputWhite.Value; outputWhite.Minimum = outputBlack.Value;
             gamma.Value = (decimal)settings.Gamma; shadow.Value = (decimal)settings.ShadowSoftness * 100;
             highlight.Value = (decimal)settings.HighlightSoftness * 100; shadowGamma.Value = (decimal)settings.ShadowGamma;
             highlightGamma.Value = (decimal)settings.HighlightGamma; midpoint.Value = (decimal)settings.Midpoint * 100;
@@ -323,17 +330,17 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
 
 internal sealed class AutoOptionsDialog : PdnBaseForm
 {
-    private readonly NumericUpDown shadows = new() { DecimalPlaces = 2, Maximum = 49, Increment = .1m, Width = 80 };
-    private readonly NumericUpDown highlights = new() { DecimalPlaces = 2, Maximum = 49, Increment = .1m, Width = 80 };
+    private readonly NumericUpDown shadows = new FluentNumberBox() { DecimalPlaces = 2, Maximum = 49, Increment = .1m, Width = 80 };
+    private readonly NumericUpDown highlights = new FluentNumberBox() { DecimalPlaces = 2, Maximum = 49, Increment = .1m, Width = 80 };
     private readonly CheckBox transparent = new() { Text = "Ignore fully transparent pixels", AutoSize = true };
     private readonly CheckBox selection = new() { Text = "Respect current selection", AutoSize = true };
     public AutoOptions GetOptions() => new() { ShadowPercent = (double)shadows.Value, HighlightPercent = (double)highlights.Value,
         IgnoreTransparent = transparent.Checked, RespectSelection = selection.Checked };
     public AutoOptionsDialog(AutoOptions options)
     {
-        Text = "Auto"; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Padding = new(14);
+        Text = "Auto"; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink; Padding = new(16);
         UseAppThemeColors = true;
-        Font = new Font("Segoe UI", 9); FormBorderStyle = FormBorderStyle.FixedDialog; StartPosition = FormStartPosition.CenterParent;
+        FluentDesign.Initialize(this); FormBorderStyle = FormBorderStyle.FixedDialog; StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = MaximizeBox = false; ShowInTaskbar = false;
         shadows.Value = (decimal)options.ShadowPercent; highlights.Value = (decimal)options.HighlightPercent;
         transparent.Checked = options.IgnoreTransparent; selection.Checked = options.RespectSelection;
@@ -342,7 +349,8 @@ internal sealed class AutoOptionsDialog : PdnBaseForm
         layout.Controls.Add(new Label { Text = "Highlight clipping (%)", AutoSize = true }, 0, 1); layout.Controls.Add(highlights, 1, 1);
         layout.Controls.Add(transparent, 0, 2); layout.SetColumnSpan(transparent, 2);
         layout.Controls.Add(selection, 0, 3); layout.SetColumnSpan(selection, 2);
-        var ok = new Button { Text = "OK", DialogResult = DialogResult.OK }; var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel };
+        var ok = new FluentButton { Text = "OK", DialogResult = DialogResult.OK }; var cancel = new FluentButton { Text = "Cancel", DialogResult = DialogResult.Cancel };
         layout.Controls.Add(ok, 0, 4); layout.Controls.Add(cancel, 1, 4); AcceptButton = ok; CancelButton = cancel; Controls.Add(layout);
+        FluentDesign.Apply(this);
     }
 }

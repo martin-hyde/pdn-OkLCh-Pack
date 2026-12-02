@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using System.Drawing.Drawing2D;
 using OkCurves.Core;
 using PerceptualColor;
@@ -324,14 +325,15 @@ internal class CurveGraph : Control
         var info = MapInfo.For(settings.Map); var p = Active.Points[selected];
         using var dialog = new Form { Text = "Edit control point", FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
             ClientSize = new(300, 140), MaximizeBox = false, MinimizeBox = false, ShowInTaskbar = false, Font = Font };
-        var x = new NumericUpDown { DecimalPlaces = 3, Minimum = (decimal)info.InputMin, Maximum = (decimal)info.InputMax,
+        var x = new FluentNumberBox { DecimalPlaces = 3, Minimum = (decimal)info.InputMin, Maximum = (decimal)info.InputMax,
             Value = (decimal)info.InputValue(p.X), Left = 100, Top = 16, Width = 170, Enabled = selected > 0 && selected < Active.Points.Length - 1 };
-        var y = new NumericUpDown { DecimalPlaces = 3, Minimum = (decimal)info.OutputMin, Maximum = (decimal)info.OutputMax,
+        var y = new FluentNumberBox { DecimalPlaces = 3, Minimum = (decimal)info.OutputMin, Maximum = (decimal)info.OutputMax,
             Value = (decimal)info.OutputValue(p.Y), Left = 100, Top = 52, Width = 170, Enabled = !(settings.Map == TransferMap.ChromaToChroma && selected == 0) };
-        var ok = new Button { Text = "OK", Left = 106, Top = 98, DialogResult = DialogResult.OK };
-        var cancel = new Button { Text = "Cancel", Left = 192, Top = 98, DialogResult = DialogResult.Cancel };
+        var ok = new FluentButton { Text = "OK", Left = 106, Top = 98, DialogResult = DialogResult.OK };
+        var cancel = new FluentButton { Text = "Cancel", Left = 192, Top = 98, DialogResult = DialogResult.Cancel };
         dialog.Controls.AddRange([new Label { Text = "Input", Left = 16, Top = 19 }, new Label { Text = "Output", Left = 16, Top = 55 }, x, y, ok, cancel]);
         dialog.AcceptButton = ok; dialog.CancelButton = cancel;
+        FluentDesign.Initialize(dialog); FluentDesign.Apply(dialog);
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         GestureStarted?.Invoke();
         ApplySelected((c, i) => c.Move(i, ((double)x.Value - info.InputMin) / (info.InputMax - info.InputMin),

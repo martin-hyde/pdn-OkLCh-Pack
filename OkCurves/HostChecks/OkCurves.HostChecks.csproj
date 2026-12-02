@@ -8,4 +8,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../OkCurves.csproj" /></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../Shared/HostUiChecks.cs" Link="Shared/HostUiChecks.cs" />
+  </ItemGroup>
 </Project>

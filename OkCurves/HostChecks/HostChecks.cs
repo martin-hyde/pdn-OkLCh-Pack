@@ -1,3 +1,4 @@
+using PerceptualColor.Controls;
 using System.Collections.Immutable;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
@@ -27,6 +28,7 @@ internal static class HostChecks
                 throw new Exception("Incorrect release support metadata.");
         }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2); Application.EnableVisualStyles();
+        FluentUiChecks.Run();
         var category = Attribute.GetCustomAttribute(typeof(CurvesEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Missing adjustment registration.");
         var token = new CurvesToken(); var clone = (CurvesToken)token.Clone();
@@ -145,7 +147,7 @@ internal static class HostChecks
         var presetSettings = CurvesSettings.Identity(TransferMap.HueToChroma) with { First = new([new(0, .5), new(.2, .8), new(.7, .2), new(1, .5)]) };
         Presets.Save(Path.Combine(presetDirectory, "fixture.okcurves.json"), "Fixture preset", presetSettings);
         using var dialog = new CurvesDialog(new(pixels, mask), presetDirectory) { Opacity = 0 };
-        dialog.Show(); Application.DoEvents();
+        dialog.Show(); FluentUiChecks.CheckDialog(dialog); Application.DoEvents();
         var all = Descendants(dialog).ToArray();
         var map = all.OfType<ComboBox>().Single(c => c.AccessibleName == "Transfer map");
         var interpolation = all.OfType<ComboBox>().Single(c => c.AccessibleName == "Interpolation");

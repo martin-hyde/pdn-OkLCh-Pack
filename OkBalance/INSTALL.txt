@@ -1,0 +1,14 @@
+okBalance 2.0.0
+
+okBalance is included in the six-plugin OkLCh Pack .7z archive.
+Follow Install.txt at the root of that archive: close paint.net, copy the
+OkLCh-Pack folder into paint.net's Effects folder, then restart paint.net.
+Choose Adjustments > okBalance.
+
+Requires paint.net 5.2 or newer on Windows x64. Icons are embedded in the
+DLLs. No SDK or extra runtime DLL is required.
+
+Use the shadow, midtone, and highlight wheels to add colour offsets.
+Lightness, tonal overlap, and strength have independent controls.
+Advanced adjustments include a/b numeric entry and tonal boundaries.
+Reset affects one range; Reset All restores every adjustment.
