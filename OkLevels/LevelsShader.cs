@@ -36,26 +36,26 @@ internal readonly partial struct LevelsShader : ID2D1PixelShader
         float3 rgb = pixel.XYZ;
         if (mode != 0)
         {
-            float3 working = mode == 2 ? new float3(Decode(rgb.X), Decode(rgb.Y), Decode(rgb.Z)) : rgb;
+            float3 working = mode == 1 ? new float3(Encode(rgb.X), Encode(rgb.Y), Encode(rgb.Z)) : rgb;
             float3 mapped = new(Tone(working.X), Tone(working.Y), Tone(working.Z));
-            if (mode == 2) mapped = new(Encode(mapped.X), Encode(mapped.Y), Encode(mapped.Z));
+            if (mode == 1) mapped = new(Decode(mapped.X), Decode(mapped.Y), Decode(mapped.Z));
             return new(channels.X != 0 ? mapped.X : rgb.X, channels.Y != 0 ? mapped.Y : rgb.Y,
                 channels.Z != 0 ? mapped.Z : rgb.Z, pixel.W);
         }
         if (rgb.X == rgb.Y && rgb.Y == rgb.Z)
         {
-            float lightness = Tone(CubeRoot(Decode(rgb.X)));
-            float neutral = Encode(lightness * lightness * lightness);
+            float lightness = Tone(CubeRoot(rgb.X));
+            float neutral = lightness * lightness * lightness;
             return new(neutral, neutral, neutral, pixel.W);
         }
-        float3 lab = ToLab(new(Decode(rgb.X), Decode(rgb.Y), Decode(rgb.Z)));
+        float3 lab = NeutralLab(rgb);
         float L = Tone(lab.X);
         if (L <= 0) return new(0, 0, 0, pixel.W);
         if (L >= 1) return new(1, 1, 1, pixel.W);
         float C = Hlsl.Length(lab.YZ);
         if (C < .000001f || (rgb.X == rgb.Y && rgb.Y == rgb.Z))
         {
-            float neutral = Encode(L * L * L);
+            float neutral = L * L * L;
             return new(neutral, neutral, neutral, pixel.W);
         }
         float2 direction = lab.YZ / C;
@@ -74,7 +74,7 @@ internal readonly partial struct LevelsShader : ID2D1PixelShader
             result = ToRgb(new(L, desired * direction.X, desired * direction.Y));
         }
         result = Hlsl.Saturate(result); // Only floating-point residue remains after chroma reduction.
-        return new(Encode(result.X), Encode(result.Y), Encode(result.Z), pixel.W);
+        return new(result, pixel.W);
     }
 
     private float Tone(float x)

@@ -31,7 +31,7 @@ foreach (var map in Enum.GetValues<TransferMap>())
     Check(preset.Settings.IsIdentity && preset.Settings.Map == map, "Preset identity round trip failed.");
 }
 
-// Non-monotonic automatic Béziers may turn but cannot overshoot their knots.
+// Non-monotonic automatic BÃƒÂ©ziers may turn but cannot overshoot their knots.
 for (int test = 0; test < 200; test++)
 {
     var points = Enumerable.Range(0, 12).Select(i => new CurvePoint(i / 11d, random.NextDouble())).ToImmutableArray();
@@ -40,7 +40,7 @@ for (int test = 0; test < 200; test++)
     {
         double x = points[segment].X + sample / 20d * (points[segment + 1].X - points[segment].X);
         double y = evaluator.Evaluate(x);
-        Check(y >= Math.Min(points[segment].Y, points[segment + 1].Y) - 1e-12 && y <= Math.Max(points[segment].Y, points[segment + 1].Y) + 1e-12, "Automatic Bézier overshot a segment.");
+        Check(y >= Math.Min(points[segment].Y, points[segment + 1].Y) - 1e-12 && y <= Math.Max(points[segment].Y, points[segment + 1].Y) + 1e-12, "Automatic BÃƒÂ©zier overshot a segment.");
     }
 }
 var wave = Make(new(0, .4), new(.08, .7), new(.3, .1), new(.75, .2), new(1, .4));
@@ -108,7 +108,7 @@ foreach (var map in Enum.GetValues<TransferMap>())
 var tint = new CurvesKernel(CurvesSettings.Identity(TransferMap.OpponentChannels) with { First = Make(new(0, .1), new(1, 1)) });
 var tinted = tint.Transform(.5, .5, .5); Check(Math.Abs(tinted.X - tinted.Y) > .01, "Opponent channels did not tint neutral pixels.");
 var desaturate = new CurvesKernel(CurvesSettings.Identity(TransferMap.HueToChroma) with { First = Make(new(0, 0), new(1, 0)) });
-var desaturated = desaturate.Transform(1, 0, 0); Check(Math.Abs(desaturated.X - desaturated.Y) < 1e-12 && Math.Abs(desaturated.Y - desaturated.Z) < 1e-12, "Hue chroma 0× failed.");
+var desaturated = desaturate.Transform(1, 0, 0); Check(Math.Abs(desaturated.X - desaturated.Y) < 1e-12 && Math.Abs(desaturated.Y - desaturated.Z) < 1e-12, "Hue chroma 0Ãƒâ€” failed.");
 Check(CurvesKernel.NeutralGate(0) == 0 && CurvesKernel.NeutralGate(.02) == 1, "Neutral gate incorrect.");
 
 // Check actual component operations on an in-gamut color, where no boundary
@@ -186,6 +186,24 @@ using var cancel = new CancellationTokenSource(); cancel.Cancel();
 try { InputHistogram.Calculate([0, 0, 0, 255], [255], cancel.Token); throw new Exception("Histogram ignored cancellation."); }
 catch (OperationCanceledException) { checks++; }
 try { InputHistogram.Calculate(histogramPixels, histogramMask, cancel.Token, new CurvesKernel(new())); throw new Exception("Result histogram ignored cancellation."); }
+catch (OperationCanceledException) { checks++; }
+
+// Float capture keeps sub-byte values, extended range, and selection/alpha weights.
+float[] floatPixels = [-.1f, .3f, 1.2f, 1, .12345f, .12345f, .12345f, .5f, 1, 0, 0, 0];
+byte[] floatMask = [255, 128, 255];
+var floatInput = InputHistogram.CalculateEncoded(floatPixels, floatMask, CancellationToken.None);
+var floatIdentity = InputHistogram.CalculateEncoded(floatPixels, floatMask, CancellationToken.None, new CurvesKernel(new()));
+Check(Math.Abs(floatInput.Weight - (1 + .5 * 128 / 255)) < 1e-12, "Float histogram selection/alpha weighting");
+for (int channel = 0; channel < 5; channel++)
+    Check(floatInput.Channels[channel].SequenceEqual(floatIdentity.Channels[channel]), "Float identity changed a histogram.");
+float[] linearPixels = (float[])floatPixels.Clone();
+for (int i = 0; i < linearPixels.Length; i += 4)
+    for (int channel = 0; channel < 3; channel++) linearPixels[i + channel] = (float)ColorConversion.Decode(linearPixels[i + channel]);
+var linearInput = InputHistogram.CalculateLinear(linearPixels, floatMask, CancellationToken.None);
+var linearIdentity = InputHistogram.CalculateLinear(linearPixels, floatMask, CancellationToken.None, new CurvesKernel(new()));
+for (int channel = 0; channel < 5; channel++)
+    Check(linearInput.Channels[channel].SequenceEqual(linearIdentity.Channels[channel]), "Linear float identity changed a histogram.");
+try { InputHistogram.CalculateEncoded(floatPixels, floatMask, cancel.Token); throw new Exception("Float histogram ignored cancellation."); }
 catch (OperationCanceledException) { checks++; }
 
 Console.WriteLine($"PASS: {checks:N0} numeric, interpolation, seam, pencil, preset, gamut, identity, alpha and histogram checks. Maximum sampled LUT error: {maxError:G5}.");

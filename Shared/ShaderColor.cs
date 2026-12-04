@@ -7,8 +7,8 @@ internal static class ShaderColor
 {
     public static float PowPositive(float value, float exponent) => Hlsl.Pow(Hlsl.Abs(value), exponent);
     public static float CubeRoot(float value) => Hlsl.Sign(value) * PowPositive(value, 1 / 3f);
-    public static float Decode(float c) => c <= .04045f ? c / 12.92f : PowPositive((c + .055f) / 1.055f, 2.4f);
-    public static float Encode(float c) => c <= .0031308f ? c * 12.92f : 1.055f * PowPositive(c, 1 / 2.4f) - .055f;
+    public static float Decode(float c) => c == 1 ? 1 : c <= .04045f ? c / 12.92f : PowPositive((c + .055f) / 1.055f, 2.4f);
+    public static float Encode(float c) => c == 1 ? 1 : c <= .0031308f ? c * 12.92f : 1.055f * PowPositive(c, 1 / 2.4f) - .055f;
 
     public static float3 ToLab(float3 rgb)
     {
@@ -32,6 +32,25 @@ internal static class ShaderColor
     }
 
     public static bool InGamut(float3 rgb) => rgb.X >= 0 && rgb.X <= 1 && rgb.Y >= 0 && rgb.Y <= 1 && rgb.Z >= 0 && rgb.Z <= 1;
+
+    public static float3 NeutralLab(float3 rgb) => rgb.X == rgb.Y && rgb.Y == rgb.Z
+        ? new float3(CubeRoot(rgb.X), 0, 0) : ToLab(rgb);
+
+    public static float3 MapLab(float3 lab)
+    {
+        if (lab.X <= 0) return new(0, 0, 0);
+        if (lab.X >= 1) return new(1, 1, 1);
+        if (lab.Y == 0 && lab.Z == 0) return new(lab.X * lab.X * lab.X, lab.X * lab.X * lab.X, lab.X * lab.X * lab.X);
+        float3 rgb = ToRgb(lab);
+        if (!InGamut(rgb))
+        {
+            float c = Hlsl.Length(lab.YZ);
+            if (c < .000000001f) return new(lab.X * lab.X * lab.X, lab.X * lab.X * lab.X, lab.X * lab.X * lab.X);
+            float limit = Hlsl.Min(c, MaxChroma(lab.X, lab.YZ / c));
+            rgb = ToRgb(new(lab.X, lab.Y * limit / c, lab.Z * limit / c));
+        }
+        return Hlsl.Saturate(rgb);
+    }
 
     public static float MaxChroma(float L, float2 direction)
     {

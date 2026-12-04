@@ -1,3 +1,4 @@
+using PaintDotNet.Effects.Gpu;
 using PerceptualColor.Controls;
 using System.Collections.Immutable;
 using System.Drawing.Imaging;
@@ -16,6 +17,7 @@ internal static class HostChecks
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); count++; }
     internal static int Run(string output)
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
         using (var effect = new CurvesEffect())
         using (var icon = new Bitmap(typeof(CurvesEffect), "okCurves.png"))
         {
@@ -34,7 +36,7 @@ internal static class HostChecks
         var token = new CurvesToken(); var clone = (CurvesToken)token.Clone();
         clone.Settings = new() { First = new([new(0, 0), new(.5, .8), new(1, 1)]) };
         Check(token.Settings.IsIdentity, "Token clone mutated original.");
-        using (var effect = new CurvesEffect()) Check(effect is BitmapEffect<CurvesToken>, "CPU renderer not registered.");
+        using (var effect = new CurvesEffect()) Check(effect is GpuImageEffect<CurvesToken>, "GPU renderer not registered.");
         CheckTiles(); CheckGestures(output); CheckDialog(output); CheckLiveHistograms(output);
         Console.WriteLine($"PASS: {count:N0} host checks: dialog, map drafts, tokens, gestures, Bézier handles, pencil, presets and menu lifetime, live result histograms, tiles, profiles, alpha, cancellation. Rendered UI previews.");
         return 0;

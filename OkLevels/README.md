@@ -1,5 +1,7 @@
 # okLevels
 
+The 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline and floating-point analysis capture. Standard 8-bit profiles use automatic host color conversion; higher-precision/custom profiles retain a raw neutral bypass. See the pack README for preview validation limits.
+
 Part of [OkLCh Pack](../README.md).
 
 **Adjustments → okLevels** for paint.net 5.2 or newer on Windows.

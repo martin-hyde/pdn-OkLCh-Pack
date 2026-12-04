@@ -1,5 +1,7 @@
 # okB&W
 
+The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+
 Perceptual black-and-white conversion for paint.net 5.2+ on Windows x64. Open **Adjustments → okB&W**. The default removes chroma while preserving Oklab lightness within 8-bit quantization; colored pixels become gray, while existing gray pixels pass through exactly.
 
 The dialog uses Fluent-style controls and compact number boxes within paint.net's dialog framework. Original-color and monochrome sample strips show eight equal-lightness example hues and their current conversion. The result strip updates with the controls; the samples illustrate the settings rather than sampling the document.
@@ -15,7 +17,7 @@ All sliders range from −100 to +100 in steps of one.
 
 Color-dependent offsets use the original source color. They are added before contrast and global lightness; only the final L is clamped. Gray is encoded directly from linear RGB = L³, with no chromatic gamut search. Reset clears every slider and selects None. OK flushes pending edits; Cancel discards the adjustment. Previews always read the original source.
 
-The CPU renderer processes straight-alpha BGRA32 through sRGB, preserves alpha, and leaves fully transparent pixels and their hidden RGB untouched, matching the pack's other CPU adjustments. Wide-gamut inputs are converted through sRGB; HDR processing is outside the initial scope. All visible output pixels are neutral.
+The GPU renderer processes straight-alpha linear scRGB and preserves alpha. Fully transparent shader samples bypass adjustment math; visible output pixels are neutral. Gamut and tonal policies remain SDR/sRGB. The CPU byte/tile renderer is retained only for independent regression checks.
 
 ## Shared implementation and verification
 

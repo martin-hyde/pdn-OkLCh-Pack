@@ -1,3 +1,4 @@
+using PaintDotNet.Effects.Gpu;
 using PerceptualColor.Controls;
 using System.Drawing.Imaging;
 using OkBalance.Core;
@@ -14,6 +15,7 @@ internal static partial class HostChecks
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); count++; }
     internal static int Run(string output)
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
         if (System.Environment.GetEnvironmentVariable("OKBALANCE_BENCHMARK") == "1") { CheckRenderPerformance(); return 0; }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2); Application.EnableVisualStyles();
         FluentUiChecks.Run();
@@ -22,7 +24,7 @@ internal static partial class HostChecks
         using (var icon = new Bitmap(typeof(BalanceEffect), "okBalance.png"))
         {
             Check(icon.Width == 32 && icon.Height == 32 && icon.GetPixel(16, 16).A != 0, "Invalid embedded logo.");
-            Check(effect is BitmapEffect<BalanceToken>, "Missing CPU renderer registration.");
+            Check(effect is GpuImageEffect<BalanceToken>, "Missing CPU renderer registration.");
         }
         var category = Attribute.GetCustomAttribute(typeof(BalanceEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Missing Adjustments registration.");

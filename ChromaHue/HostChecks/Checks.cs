@@ -11,6 +11,7 @@ internal static class Checks
     private static extern nint SendMessage(nint handle, uint message, nint wParam, nint lParam);
     internal static int Run(string output)
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_SCRGB_CONTRACT") == "1") { ScRgbContractChecks.Run(); return 0; }
         if (Environment.GetEnvironmentVariable("CHROMAHUE_BENCHMARK") == "1") { RenderBenchmark.Run(output); return 0; }
         if (Environment.GetEnvironmentVariable("CHROMAHUE_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
         using (var effect = new ChromaHueEffect())

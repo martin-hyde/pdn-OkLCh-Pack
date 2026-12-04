@@ -1,3 +1,4 @@
+using PaintDotNet.Effects.Gpu;
 using System.Diagnostics;
 using System.Drawing.Imaging;
 using OkBW.Core;
@@ -11,12 +12,13 @@ internal static partial class HostChecks
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); count++; }
     internal static int Run(string output)
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2); Application.EnableVisualStyles();
         FluentUiChecks.Run();
         using (var effect = new OkBWEffect())
         using (var icon = new Bitmap(typeof(OkBWEffect), "OkBW.png"))
         {
-            Check(effect is BitmapEffect<OkBWToken>, "CPU renderer registration");
+            Check(effect is GpuImageEffect<OkBWToken>, "GPU renderer registration");
             Check(icon.Size == new Size(32, 32) && icon.GetPixel(16, 16).A != 0, "Embedded icon");
             CheckMenuLabel(OkBWEffect.MenuText, output);
         }

@@ -1,5 +1,7 @@
 # Lightness / Contrast
 
+The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+
 A quick perceptual lightness, exposure, and contrast adjustment for paint.net 5.2+ on Windows x64. Part of the OkLCh Pack; open **Adjustments → Lightness / Contrast**.
 
 - **Oklab lightness:** Lightness −100 to +100 adds −1 to +1 to Oklab L. Retains hue and absolute chroma where possible; out-of-gamut colors reduce chroma at fixed lightness and hue.
@@ -8,7 +10,7 @@ A quick perceptual lightness, exposure, and contrast adjustment for paint.net 5.
 
 Each mode remembers its own brightness value and shares contrast. Reset clears both brightness values and contrast and returns to Oklab mode. OK commits pending edits; Cancel discards the adjustment. Previews always read the original source.
 
-Neutral settings and fully transparent pixels pass through exactly, including hidden RGB. Alpha is preserved. The Oklab tonal function, buffered sliders, and tiled CPU renderer are shared as linked source with okB&W. The CPU renderer uses straight-alpha BGRA32 from paint.net, converts adjusted wide-gamut inputs through sRGB, and honors tile bounds and cancellation. This is an SDR sRGB adjustment; it cannot recover clipped source highlights.
+The GPU renderer processes straight-alpha linear scRGB. Neutral settings bypass adjustment math, and alpha is preserved. The Oklab tonal function and buffered sliders are shared with okB&W. Gamut mapping remains SDR/sRGB; this preview does not add HDR gamut mapping. The old CPU tile renderer is compiled into the checks only.
 
 ## Building and checks
 

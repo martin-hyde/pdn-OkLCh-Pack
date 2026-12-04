@@ -1,3 +1,4 @@
+using PerceptualColor;
 using ChromaHue.Core;
 using PaintDotNet;
 using PaintDotNet.Effects;
@@ -10,21 +11,11 @@ internal readonly record struct GamutCount(long Eligible, long Reduced);
 
 internal sealed class GamutAnalysis(byte[] pixels, byte[] selection, int width, int height)
 {
-    public static unsafe GamutAnalysis Capture(IEffectEnvironment environment, IImagingFactory factory)
+    private float[]? floatPixels;
+    public static GamutAnalysis Capture(IEffectEnvironment environment, IImagingFactory factory)
     {
-        using var original = environment.GetSourceBitmapBgra32();
-        using var srgb = factory.CreateColorContext(KnownColorSpace.Srgb);
-        using var converted = original.CreateColorTransformer(original.ColorContext ?? environment.Document.ColorContext, srgb);
-        int width = original.Size.Width, height = original.Size.Height;
-        byte[] pixels = new byte[checked(width * height * 4)];
-        byte[] mask = new byte[checked(width * height)];
-        fixed (byte* p = pixels) fixed (byte* m = mask)
-        {
-            converted.CopyPixels(new RegionPtr<ColorBgra32>((ColorBgra32*)p, width, height, width * 4));
-            using var selected = environment.Selection.MaskBitmap;
-            selected.CopyPixels(new RegionPtr<ColorAlpha8>((ColorAlpha8*)m, width, height, width));
-        }
-        return new(pixels, mask, width, height);
+        var captured = FloatAnalysisCapture.Capture(environment, factory);
+        return new([], captured.Selection, captured.Width, captured.Height) { floatPixels = captured.Pixels };
     }
 
     public GamutCount Calculate(ChromaSettings settings, CancellationToken cancellation)
@@ -40,9 +31,12 @@ internal sealed class GamutAnalysis(byte[] pixels, byte[] selection, int width, 
                     if ((x & 255) == 0) cancellation.ThrowIfCancellationRequested();
                     int pixel = y * width + x, index = pixel * 4;
                     // Each pixel with nonzero selection coverage counts once, regardless of alpha magnitude.
-                    if (selection[pixel] == 0 || pixels[index + 3] == 0) continue;
+                    if (selection[pixel] == 0 || (floatPixels is null ? pixels[index + 3] == 0 : floatPixels[index + 3] == 0)) continue;
                     e++;
-                    kernel.Transform(pixels[index + 2] / 255d, pixels[index + 1] / 255d, pixels[index] / 255d, out bool clipped);
+                    double red = floatPixels is null ? pixels[index + 2] / 255d : ColorConversion.Encode(floatPixels[index]);
+                    double green = floatPixels is null ? pixels[index + 1] / 255d : ColorConversion.Encode(floatPixels[index + 1]);
+                    double blue = floatPixels is null ? pixels[index] / 255d : ColorConversion.Encode(floatPixels[index + 2]);
+                    kernel.Transform(red, green, blue, out bool clipped);
                     if (clipped) r++;
                 }
                 return new(e, r);

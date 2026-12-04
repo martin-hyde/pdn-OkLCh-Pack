@@ -1,5 +1,7 @@
 # okCurves
 
+The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+
 Part of [OkLCh Pack](../README.md).
 
 **Adjustments → okCurves** for paint.net 5.2 or newer on Windows x64.
@@ -55,11 +57,11 @@ The adjacent **⋯** menu imports, exports, and deletes presets. Files use the v
 
 ## Rendering and current limits
 
-Preview and final output use the same CPU renderer and immutable settings. Curves compile to 4,096-interval lookup tables, with direct evaluation in intervals containing knots or sharp curvature. The shared `../Shared/ColorConversion.cs` provides sRGB decoding, Oklab conversion, and hue-preserving gamut fitting. Nonneutral rendering uses sRGB; other document profiles are converted into sRGB and back. This can reduce wide-gamut colors. Neutral maps bypass all color conversion and preserve source bytes exactly. Alpha and fully transparent pixels' hidden RGB are preserved.
+Preview and final output use the same GPU shader and immutable settings. Exact piecewise curve coefficients are uploaded to a resource texture; the shader selects intervals and evaluates the original linear or cubic segment, including narrow segments. Curve tables are retained across unrelated parameter updates. The shared GPU helpers provide linear-scRGB/Oklab conversion and SDR/sRGB gamut mapping, with a raw neutral bypass for high-precision/custom profiles.
 
 Hue-input adjustments fade in with `smoothstep(0.001, 0.02, C)` to avoid hue-dependent changes in nearly neutral pixels. Lightness is clamped to 0–1; excessive chroma is reduced to the sRGB gamut at the target lightness and hue. The editing ranges are sRGB-oriented, rather than universal Oklab bounds. Source inputs beyond the displayed range use the nearest endpoint.
 
-The CPU path processes bounded strips and supports cancellation. Enabling histograms retains an sRGB source/selection capture until the dialog closes so result updates can reuse it. The result histogram uses the same CPU transform, sampled at 8-bit output precision. It estimates adjusted pixels before host selection blending and profile conversion back to the document, so antialiased selections and non-sRGB canvas output can differ. Large images can take longer to update. There is no GPU renderer in this build. Runtime integration tests below run outside paint.net's canvas.
+Histograms retain a float scRGB source/selection snapshot until the dialog closes. Background CPU reference calculations reuse it and honor cancellation. Result histograms estimate adjusted pixels before host selection blending and final document quantization. Offscreen runtime checks exercise the bundled GPU renderer; real-hardware canvas performance remains a preview validation step.
 
 ## Build and verify
 
@@ -77,4 +79,4 @@ Remove-Item Env:DOTNET_ReadyToRun
 
 The numeric harness checks all maps' identities, interpolation bounds, non-monotonic curves, periodic slopes, LUT accuracy, pencil backtracking, chroma locks, preset validation/round trips, neutrality, gamut and histogram weights. Result histograms are compared with independently rendered pixels for all ten maps. The runtime harness checks adjustment registration, immutable tokens, point and handle gestures, keyboard deletion, joint opponent editing, map drafts, presets, menu dismissal/reopening and disposal, live histogram updates after edits/undo/redo/pencil/reset, source-histogram caching, map switching during updates, hiding/reopening histograms, resizing, output offsets/padding, source preservation, sRGB/Display P3 alpha handling, and cancellation. It also saves dialog screenshots for inspection.
 
-Source uses the repository's [Zero-Clause BSD license](../LICENSE.md). No paint.net assemblies are redistributed. The [original design](docs/okcurves-design.md) is retained as reference; this implementation follows the requested Bézier/linear, pencil and preset features where the design proposed deferring them. See the [public CPU effect API](https://paintdotnet.github.io/apidocs/api/PaintDotNet.Effects.BitmapEffect-1.html).
+Source uses the repository's [Zero-Clause BSD license](../LICENSE.md). No paint.net assemblies are redistributed. The [original design](docs/okcurves-design.md) is retained as reference; this implementation follows the requested Bézier/linear, pencil and preset features where the design proposed deferring them. See the [public effect API](https://paintdotnet.github.io/apidocs/api/index.html).

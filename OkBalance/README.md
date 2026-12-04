@@ -1,5 +1,7 @@
 # okBalance
 
+The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+
 Three-way Oklab color balance for paint.net 5.2 or newer on Windows x64.
 
 Version **2.0.0** adds Fluent-style controls, compact number boxes, and keyboard wrapping, and retains the fix for a crash when stepping a color offset to ±0.100. Numeric synchronization clamps converted decimal values to each field's limits, preventing floating-point endpoint residue from escaping the allowed range. It also covers lightness, overlap, strength, and tonal boundary fields without rounding in-range wheel coordinates.
@@ -29,11 +31,11 @@ All edits affect the live preview; OK flushes pending edits and commits, while C
 
 Uses the suite's shared sRGB/Oklab conversions and fixed-lightness, hue-preserving gamut boundary. Weights are evaluated analytically from original lightness, are nonnegative, and sum to one. Color vectors combine in Cartesian Oklab, so opposing offsets cancel naturally. Out-of-gamut colors lose only the chroma needed to preserve the adjusted lightness and hue.
 
-Neutral settings and zero strength copy the original pixels exactly, including wide-gamut source data. Fully transparent pixels retain their hidden RGB. Other pixels retain their original alpha. Adjusted pixels in profiled documents are transformed through sRGB; wide-gamut colors may be reduced. Selection blending is handled by paint.net.
+Neutral settings and zero strength select the original-image bypass. Other settings use straight-alpha linear scRGB and preserve alpha. Gamut mapping remains SDR/sRGB, so adjusted wide-gamut colors may be reduced. Selection blending is handled by paint.net.
 
-Rendering uses paint.net's public CPU bitmap effect API, with cancellable tiles and immutable settings snapshots. Canvas mask/gamut diagnostic modes are deferred; the weighting graph is available in the advanced panel.
+Rendering uses paint.net's GPU image-effect API, immutable settings snapshots, and constant-buffer updates. Canvas mask/gamut diagnostic modes are deferred; the weighting graph is available in the advanced panel.
 
-Sliders paint their track, thumb, and background together using a double buffer. Edits synchronize only values that changed; untouched wheels and sliders do not redraw. Continuous edits publish throttled live previews, and OK always commits the final value. The sRGB renderer reuses a pooled pixel buffer and skips redundant profile conversion and original-pixel copies. Prepared tonal offsets retain the analytic weighting model.
+Sliders paint their track, thumb, and background together using a double buffer. Edits synchronize only values that changed; untouched wheels and sliders do not redraw. Continuous edits publish throttled live previews, and OK always commits the final value. The GPU graph retains its source and shader while parameter edits update the constant buffer. Prepared tonal offsets retain the analytic weighting model.
 
 ## Build and verify
 

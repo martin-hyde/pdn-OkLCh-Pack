@@ -1,3 +1,4 @@
+using PerceptualColor;
 using ComputeSharp.D2D1;
 using ComputeSharp.D2D1.Interop;
 using ChromaHue.Core;
@@ -29,7 +30,7 @@ public sealed class ChromaToken : EffectConfigToken
 public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
 {
     private Guid shaderId;
-    private IDeviceEffect? shaderEffect;
+    private readonly LinearGpuPipeline pipeline = new();
     public ChromaHueEffect() : base("Chroma / Hue", new System.Drawing.Bitmap(typeof(ChromaHueEffect), "ChromaHue.png"), null, GpuImageEffectOptions.Create() with { IsConfigurable = true }) { }
 
     protected override IEffectConfigForm OnCreateConfigForm() => new ChromaDialog();
@@ -37,9 +38,7 @@ public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
     protected override void OnInitializeRenderInfo(IGpuImageEffectRenderInfo info)
     {
         base.OnInitializeRenderInfo(info);
-        // Keep the original working-space source available for an exact identity graph.
-        info.ColorContext = GpuEffectColorContext.WorkingSpace;
-        info.InputAlphaMode = info.OutputAlphaMode = GpuEffectAlphaMode.Straight;
+        pipeline.Configure(info, (IEffectEnvironment)Environment, Environment.ImagingFactory);
     }
 
     protected override void OnSetDeviceContext(IDeviceContext dc)
@@ -51,29 +50,9 @@ public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
 
     protected override IDeviceImage OnCreateOutput(IDeviceContext dc)
     {
-        shaderEffect?.Dispose(); shaderEffect = null;
-        ChromaSettings settings = Token?.Settings ?? new();
-        settings = settings.Validated();
-        if (settings.IsIdentity) return Environment.SourceImage.CreateRef();
-        using IColorContext srgb = Environment.ImagingFactory.CreateColorContext(KnownColorSpace.Srgb);
-        IColorContext working = ((IEffectEnvironment)Environment).Document.ColorContext;
-        using IDeviceColorContext srgbGpu = dc.CreateColorContext(srgb);
-        using IDeviceColorContext workingGpu = dc.CreateColorContext(working);
-        var shader = shaderEffect = dc.CreateEffect(shaderId);
-        ChromaGpu.SetSettings(shader, settings);
-        if (working.Equals(srgb))
-        {
-            shader.SetInput(0, Environment.SourceImage);
-            return shader.CreateRef();
-        }
-        using var toSrgb = new ColorManagementEffect(dc, Environment.SourceImage, workingGpu, srgbGpu,
-            ColorManagementAlphaMode.Straight, ColorManagementQuality.Best);
-        toSrgb.Properties.Precision.SetValue(BufferPrecision.Float32);
-        shader.SetInput(0, toSrgb);
-        using var fromSrgb = new ColorManagementEffect(dc, shader, srgbGpu, workingGpu,
-            ColorManagementAlphaMode.Straight, ColorManagementQuality.Best);
-        fromSrgb.Properties.Precision.SetValue(BufferPrecision.Float32);
-        return fromSrgb.CreateRef();
+        var settings = (Token?.Settings ?? new()).Validated();
+        return pipeline.CreateOutput(dc, Environment.SourceImage, (IEffectEnvironment)Environment,
+            Environment.ImagingFactory, shaderId, settings.IsIdentity, shader => ChromaGpu.SetSettings(shader, settings));
     }
 
     protected override InspectTokenAction OnInspectTokenChanges(ChromaToken oldToken, ChromaToken newToken) =>
@@ -84,13 +63,13 @@ public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
         ChromaSettings settings = Token?.Settings ?? new();
         settings = settings.Validated();
         if (!settings.IsIdentity)
-            ChromaGpu.SetSettings(shaderEffect!, settings);
+            ChromaGpu.SetSettings(pipeline.Shader, settings);
         base.OnUpdateOutput(dc);
     }
 
     protected override void OnInvalidateDeviceResources()
     {
-        shaderEffect?.Dispose(); shaderEffect = null;
+        pipeline.Dispose();
         base.OnInvalidateDeviceResources();
     }
 }

@@ -77,7 +77,7 @@ internal static partial class HostChecks
             var watch = System.Diagnostics.Stopwatch.StartNew();
             fixed (byte* ptr = output) TileRenderer.Render(source,srgb,srgb,new(0,0,width,height),new((ColorBgra32*)ptr,width,height,width*4),kernel,CancellationToken.None);
             watch.Stop();
-            Console.WriteLine($"CPU tile smoke benchmark, {width}x{height}, {settings.Filter}: {watch.Elapsed.TotalMilliseconds:F1} ms (single region, sRGB BGRA32).");
+            Console.WriteLine($"CPU reference tile smoke benchmark, {width}x{height}, {settings.Filter}: {watch.Elapsed.TotalMilliseconds:F1} ms (single region, sRGB BGRA32).");
             Check(output.Where((_,i) => i%4 == 3).All(a => a == 255), "Benchmark alpha");
         }
     }

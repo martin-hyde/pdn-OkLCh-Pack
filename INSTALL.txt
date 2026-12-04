@@ -1,4 +1,4 @@
-OkLCh Pack 2.0.0
+OkLCh Pack 2.1.0-preview.1
 https://github.com/martin-hyde/pdn-OkLCh-Pack
 
 Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).
@@ -30,9 +30,13 @@ plugin folders, or their loose DLLs, from your Effects locations before
 installing this pack. This avoids loading duplicate versions. When updating
 this pack, replace the existing OkLCh-Pack folder while paint.net is closed.
 
-Perceptual adjustments target sRGB; wide-gamut documents are converted through
-sRGB. Histogram and gamut diagnostics are estimates. Alpha is preserved.
+All six adjustments use GPU rendering. The standard 8-bit path processes
+linear scRGB; high-precision/custom profiles retain a raw neutral bypass.
+Gamut mapping remains SDR/sRGB. This preview does not add HDR gamut mapping.
+Histogram and gamut diagnostics are estimates. Alpha is preserved.
 okB&W converts to grayscale at its default settings. The other adjustments
 preserve the source at neutral settings.
-okCurves, okBalance, Lightness / Contrast, and okB&W use CPU rendering; large
-images may take longer to preview.
+
+This is a preview. Offscreen numeric, GPU and dialog checks are automated;
+real-hardware preview performance and full in-editor operation still need
+validation before a stable release.

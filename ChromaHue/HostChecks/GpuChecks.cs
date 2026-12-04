@@ -46,8 +46,12 @@ internal static class GpuChecks
             using var input = imaging.CreateBitmap(new RegionPtr<ColorPbgra32>(p, width, height, width * 4));
             using var gpuInput = dc.CreateBitmap(input);
             using var straight = new UnPremultiplyEffect(dc, gpuInput);
-            using var premultiplied = new PremultiplyEffect(dc, effect);
-            effect.SetInput(0, straight);
+            using var linear = new SrgbToLinearEffect(dc, straight);
+            linear.Properties.AlphaMode.SetValue(SrgbToLinearAlphaMode.Straight);
+            using var encoded = new LinearToSrgbEffect(dc, effect);
+            encoded.Properties.AlphaMode.SetValue(LinearToSrgbAlphaMode.Straight);
+            using var premultiplied = new PremultiplyEffect(dc, encoded);
+            effect.SetInput(0, linear);
             var cases = new List<ChromaSettings>();
             foreach (var mode in Enum.GetValues<ChromaPreservation>())
             foreach (double hue in new[] { -180d, -65, 0, 42, 180 })
@@ -81,7 +85,7 @@ internal static class GpuChecks
                     int error = Math.Max(Math.Abs(output[i].R - ColorConversion.Byte(reference.X * alpha)),
                         Math.Max(Math.Abs(output[i].G - ColorConversion.Byte(reference.Y * alpha)), Math.Abs(output[i].B - ColorConversion.Byte(reference.Z * alpha))));
                     maxError = Math.Max(maxError, error); comparisons++;
-                    if (error > 2) throw new Exception($"GPU/reference error {error} in {settings}, pixel {i}; source {source}, result {output[i]}, reference {reference}");
+                    if (error > 1) throw new Exception($"GPU/reference error {error} in {settings}, pixel {i}; source {source}, result {output[i]}, reference {reference}");
                 }
             }
         }

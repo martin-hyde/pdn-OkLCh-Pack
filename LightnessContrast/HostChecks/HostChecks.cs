@@ -1,3 +1,4 @@
+using PaintDotNet.Effects.Gpu;
 using PerceptualColor.Controls;
 using System.Drawing.Imaging;
 using LightnessContrast.Core;
@@ -10,12 +11,13 @@ internal static partial class HostChecks
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); count++; }
     internal static int Run(string output)
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2); Application.EnableVisualStyles();
         FluentUiChecks.Run();
         using (var effect = new LightnessContrastEffect())
         using (var icon = new Bitmap(typeof(LightnessContrastEffect), "LightnessContrast.png"))
         {
-            Check(effect is BitmapEffect<LightnessContrastToken>, "Renderer registration");
+            Check(effect is GpuImageEffect<LightnessContrastToken>, "Renderer registration");
             Check(icon.Size == new Size(32, 32) && icon.GetPixel(16, 16).A != 0, "Embedded icon");
         }
         var category = Attribute.GetCustomAttribute(typeof(LightnessContrastEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;

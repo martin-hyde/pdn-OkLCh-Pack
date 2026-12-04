@@ -35,6 +35,9 @@ internal static class FluentUiChecks
 
     internal static void Run()
     {
+        if (Environment.GetEnvironmentVariable("OKLCH_BUNDLED_CHECK") == "1" &&
+            typeof(FluentNumberBox).Assembly.GetReferencedAssemblies().Any(a => a.Name!.StartsWith("ComputeSharp")))
+            throw new InvalidOperationException("The bundled effect still depends on external ComputeSharp assemblies.");
         using var form = new Form { ShowInTaskbar = false, Opacity = 0 };
         FluentDesign.Initialize(form);
         using var number = new FluentNumberBox { Minimum = -180, Maximum = 180, Value = -180, Width = 160 };

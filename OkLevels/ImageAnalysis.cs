@@ -19,21 +19,11 @@ internal sealed class ImageAnalysis
         Pixels = pixels; Selection = selection; Width = width; Height = height;
     }
 
-    public static unsafe ImageAnalysis Capture(IEffectEnvironment environment, IImagingFactory factory)
+    private float[]? floatPixels;
+    public static ImageAnalysis Capture(IEffectEnvironment environment, IImagingFactory factory)
     {
-        using var original = environment.GetSourceBitmapBgra32();
-        using var srgb = factory.CreateColorContext(KnownColorSpace.Srgb);
-        using var converted = original.CreateColorTransformer(original.ColorContext ?? environment.Document.ColorContext, srgb);
-        int width = original.Size.Width, height = original.Size.Height;
-        byte[] pixels = new byte[checked(width * height * 4)];
-        byte[] mask = new byte[checked(width * height)];
-        fixed (byte* p = pixels) fixed (byte* m = mask)
-        {
-            converted.CopyPixels(new RegionPtr<ColorBgra32>((ColorBgra32*)p, width, height, width * 4));
-            using var selection = environment.Selection.MaskBitmap;
-            selection.CopyPixels(new RegionPtr<ColorAlpha8>((ColorAlpha8*)m, width, height, width));
-        }
-        return new(pixels, mask, width, height);
+        var captured = FloatAnalysisCapture.Capture(environment, factory);
+        return new([], captured.Selection, captured.Width, captured.Height) { floatPixels = captured.Pixels };
     }
 
     public Histogram Calculate(LevelsSettings settings, AutoOptions options, bool output, CancellationToken cancellation)
@@ -48,13 +38,18 @@ internal sealed class ImageAnalysis
                     if ((x & 255) == 0) cancellation.ThrowIfCancellationRequested();
                     int pixel = y * Width + x, index = pixel * 4;
                     double weight = options.RespectSelection ? Selection[pixel] / 255d : 1;
-                    if (weight == 0 || (options.IgnoreTransparent && Pixels[index + 3] == 0)) continue;
-                    double r = Pixels[index + 2] / 255d, g = Pixels[index + 1] / 255d, b = Pixels[index] / 255d;
-                    if (output && Pixels[index + 3] != 0)
+                    double alpha = floatPixels is null ? Pixels[index + 3] / 255d : floatPixels[index + 3];
+                    if (weight == 0 || (options.IgnoreTransparent && alpha == 0)) continue;
+                    double r = floatPixels is null ? Pixels[index + 2] / 255d : ColorConversion.Encode(floatPixels[index]);
+                    double g = floatPixels is null ? Pixels[index + 1] / 255d : ColorConversion.Encode(floatPixels[index + 1]);
+                    double b = floatPixels is null ? Pixels[index] / 255d : ColorConversion.Encode(floatPixels[index + 2]);
+                    if (output && alpha != 0)
                     {
                         var mapped = ColorMath.Transform(r, g, b, settings);
-                        // Histogram of final 8-bit colors, using the CPU reference for the shader.
-                        r = ColorConversion.Byte(mapped.X) / 255d; g = ColorConversion.Byte(mapped.Y) / 255d; b = ColorConversion.Byte(mapped.Z) / 255d;
+                        // Preserve legacy byte fixtures; live analysis follows the float GPU pipeline.
+                        if (floatPixels is null)
+                        { r = ColorConversion.Byte(mapped.X) / 255d; g = ColorConversion.Byte(mapped.Y) / 255d; b = ColorConversion.Byte(mapped.Z) / 255d; }
+                        else { r = mapped.X; g = mapped.Y; b = mapped.Z; }
                     }
                     local.Add(r, g, b, weight);
                 }

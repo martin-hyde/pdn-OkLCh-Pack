@@ -11,4 +11,9 @@
   <ItemGroup>
     <Compile Include="../../Shared/HostUiChecks.cs" Link="Shared/HostUiChecks.cs" />
   </ItemGroup>
+  <ItemGroup><Compile Include="../../Shared/HostGpuChecks.cs" Link="Shared/HostGpuChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../../Shared/BitmapTileRenderer.cs" Link="Reference/BitmapTileRenderer.cs" /></ItemGroup>
+  <Target Name="UseBundledPlugin" AfterTargets="Build" Condition="'$(UseBundledPlugin)' == 'true'">
+    <Copy SourceFiles="../bin/$(Configuration)/net11.0-windows/bundled/OkBW.dll" DestinationFolder="$(TargetDir)" />
+  </Target>
 </Project>

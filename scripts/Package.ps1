@@ -11,10 +11,10 @@ if (-not (Test-Path -LiteralPath $SevenZipPath -PathType Leaf)) {
 $definitions = @(
     @{ Project = 'ChromaHue'; Name = 'ChromaHue'; Runtime = 'bundled' },
     @{ Project = 'OkLevels'; Name = 'okLevels'; Runtime = 'bundled' },
-    @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = '' },
-    @{ Project = 'OkBalance'; Name = 'okBalance'; Runtime = '' },
-    @{ Project = 'LightnessContrast'; Name = 'LightnessContrast'; Runtime = '' },
-    @{ Project = 'OkBW'; Name = 'OkBW'; Runtime = '' }
+    @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = 'bundled' },
+    @{ Project = 'OkBalance'; Name = 'okBalance'; Runtime = 'bundled' },
+    @{ Project = 'LightnessContrast'; Name = 'LightnessContrast'; Runtime = 'bundled' },
+    @{ Project = 'OkBW'; Name = 'OkBW'; Runtime = 'bundled' }
 )
 $entries = @()
 $versions = @()

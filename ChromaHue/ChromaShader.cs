@@ -1,3 +1,4 @@
+using PerceptualColor;
 using ComputeSharp;
 using ComputeSharp.D2D1;
 using ChromaHue.Core;
@@ -36,28 +37,28 @@ internal readonly partial struct ChromaShader : ID2D1PixelShader
         float3 rgb = pixel.XYZ;
         if (rgb.X == rgb.Y && rgb.Y == rgb.Z)
         {
-            float lightness = Hlsl.Saturate(CubeRoot(Decode(rgb.X)) + adjustments.W);
-            float gray = Encode(lightness * lightness * lightness);
+            float lightness = Hlsl.Saturate(CubeRoot(rgb.X) + adjustments.W);
+            float gray = lightness * lightness * lightness;
             return new(gray, gray, gray, pixel.W);
         }
-        float3 lab = ToLab(new(Decode(rgb.X), Decode(rgb.Y), Decode(rgb.Z)));
+        float3 lab = ToLab(rgb);
         float L = Hlsl.Saturate(lab.X + adjustments.W);
         if (L <= 0) return new(0, 0, 0, pixel.W);
         if (L >= 1) return new(1, 1, 1, pixel.W);
         float C = Hlsl.Length(lab.YZ);
         if (C <= .000001f || adjustments.Z == 0)
         {
-            float gray = Encode(L * L * L);
+            float gray = L * L * L;
             return new(gray, gray, gray, pixel.W);
         }
         float2 direction = new((lab.Y * adjustments.X - lab.Z * adjustments.Y) / C,
             (lab.Y * adjustments.Y + lab.Z * adjustments.X) / C);
         float scaled = C * adjustments.Z;
         bool needsBoundary = vibrance != 0 || (relative != 0 && moved != 0);
-        float limit = ChromaGamut.Boundary(L, direction, needsBoundary ? .5f : scaled);
+        float limit = RadialGamut.Boundary(L, direction, needsBoundary ? .5f : scaled);
         if (relative != 0 && moved != 0)
         {
-            float sourceLimit = ChromaGamut.Boundary(lab.X, lab.YZ / C, .5f);
+            float sourceLimit = RadialGamut.Boundary(lab.X, lab.YZ / C, .5f);
             scaled = (sourceLimit <= .000000001f ? 0 : Hlsl.Saturate(C / sourceLimit)) * limit * adjustments.Z;
         }
         float q = limit <= .000000001f ? 1 : Hlsl.Saturate(scaled / limit);
@@ -66,6 +67,6 @@ internal readonly partial struct ChromaShader : ID2D1PixelShader
         float3 result = ToRgb(new(L, output * direction.X, output * direction.Y));
         // The boundary is verified directly; saturation removes only numerical residue.
         result = Hlsl.Saturate(result);
-        return new(Encode(result.X), Encode(result.Y), Encode(result.Z), pixel.W);
+        return new(result, pixel.W);
     }
 }
