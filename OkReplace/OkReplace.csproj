@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>okReplace</AssemblyName>
+    <RootNamespace>OkReplace</RootNamespace>
+    <Version>3.0.0</Version>
+    <Authors>MartinHyde</Authors>
+    <Company>MartinHyde</Company>
+    <Product>okReplace</Product>
+    <Description>Perceptual color replacement for paint.net</Description>
+    <Copyright>Copyright © 2026 MartinHyde</Copyright>
+    <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
+    <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackedShaderType>OkReplace.ReplaceShader</PackedShaderType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Shared/ColorMatchShader.cs" Link="Shared/ColorMatchShader.cs" />
+    <EmbeddedResource Include="okReplace.png" />
+    <Compile Remove="HostChecks\**" />
+    <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
+    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" ExcludeAssets="analyzers" />
+    <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
+    <PackageReference Include="ILRepack" Version="2.0.48" PrivateAssets="all" GeneratePathProperty="true" />
+    <Compile Include="../Shared/ShaderColor.cs" Link="Shared/ShaderColor.cs" />
+    <Compile Include="../Shared/LinearGpuPipeline.cs" Link="Shared/LinearGpuPipeline.cs" />
+    <Compile Include="../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../OkBalance/BalanceSlider.cs" Link="Shared/BalanceSlider.cs" />
+    <Compile Include="../Shared/ColorMatchDialog.cs" Link="Shared/ColorMatchDialog.cs" />
+    <Compile Include="../Shared/TargetColorWheel.cs" Link="Shared/TargetColorWheel.cs" />
+    <Compile Include="../Shared/TargetHsv.cs" Link="Shared/TargetHsv.cs" />
+    <Compile Include="../Shared/FluentDesign.cs" Link="Shared/FluentDesign.cs" />
+  </ItemGroup>
+  <Import Project="../Shared/GpuPlugin.targets" />
+</Project>

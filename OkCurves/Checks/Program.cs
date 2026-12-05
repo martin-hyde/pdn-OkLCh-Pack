@@ -191,19 +191,19 @@ catch (OperationCanceledException) { checks++; }
 // Float capture keeps sub-byte values, extended range, and selection/alpha weights.
 float[] floatPixels = [-.1f, .3f, 1.2f, 1, .12345f, .12345f, .12345f, .5f, 1, 0, 0, 0];
 byte[] floatMask = [255, 128, 255];
-var floatInput = InputHistogram.CalculateEncoded(floatPixels, floatMask, CancellationToken.None);
-var floatIdentity = InputHistogram.CalculateEncoded(floatPixels, floatMask, CancellationToken.None, new CurvesKernel(new()));
-Check(Math.Abs(floatInput.Weight - (1 + .5 * 128 / 255)) < 1e-12, "Float histogram selection/alpha weighting");
-for (int channel = 0; channel < 5; channel++)
-    Check(floatInput.Channels[channel].SequenceEqual(floatIdentity.Channels[channel]), "Float identity changed a histogram.");
 float[] linearPixels = (float[])floatPixels.Clone();
 for (int i = 0; i < linearPixels.Length; i += 4)
     for (int channel = 0; channel < 3; channel++) linearPixels[i + channel] = (float)ColorConversion.Decode(linearPixels[i + channel]);
 var linearInput = InputHistogram.CalculateLinear(linearPixels, floatMask, CancellationToken.None);
+Check(Math.Abs(linearInput.Weight - (1 + .5 * 128 / 255)) < 1e-12, "Float histogram selection/alpha weighting");
 var linearIdentity = InputHistogram.CalculateLinear(linearPixels, floatMask, CancellationToken.None, new CurvesKernel(new()));
 for (int channel = 0; channel < 5; channel++)
     Check(linearInput.Channels[channel].SequenceEqual(linearIdentity.Channels[channel]), "Linear float identity changed a histogram.");
-try { InputHistogram.CalculateEncoded(floatPixels, floatMask, cancel.Token); throw new Exception("Float histogram ignored cancellation."); }
+try { InputHistogram.CalculateLinear(linearPixels, floatMask, cancel.Token); throw new Exception("Float histogram ignored cancellation."); }
 catch (OperationCanceledException) { checks++; }
 
+var p3Red = new Triple(ColorConversion.Encode(1.2249401763), ColorConversion.Encode(-.0420569547), ColorConversion.Encode(-.0196375546));
+var p3Curve = new CurvesSettings { First = Make(new(0, 0), new(.5, .501), new(1, 1)) };
+var p3Mapped = new CurvesKernel(p3Curve, displayP3: true).Transform(p3Red.X, p3Red.Y, p3Red.Z);
+Check(p3Mapped.X > 1 && p3Mapped.Y < 0, "The P3 output estimate clipped a P3-only color to sRGB.");
 Console.WriteLine($"PASS: {checks:N0} numeric, interpolation, seam, pencil, preset, gamut, identity, alpha and histogram checks. Maximum sampled LUT error: {maxError:G5}.");

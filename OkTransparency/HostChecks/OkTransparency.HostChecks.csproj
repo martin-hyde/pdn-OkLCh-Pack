@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../OkTransparency.csproj" />
+  </ItemGroup>
+  <Target Name="UseBundledPlugin" AfterTargets="Build" Condition="'$(UseBundledPlugin)' == 'true'">
+    <Copy SourceFiles="../bin/$(Configuration)/net11.0-windows/bundled/okTransparency.dll" DestinationFolder="$(TargetDir)" />
+  </Target>
+</Project>

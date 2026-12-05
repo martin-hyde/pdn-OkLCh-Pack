@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>okBalance</AssemblyName>
     <RootNamespace>OkBalance</RootNamespace>
-    <Version>2.1.0-preview.1</Version>
+    <Version>3.0.0</Version>
     <Authors>MartinHyde</Authors>
     <Company>MartinHyde</Company>
     <Product>okBalance</Product>
@@ -16,12 +16,13 @@
     <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackedShaderType>OkBalance.BalanceShader</PackedShaderType>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="okBalance.png" />
     <Compile Remove="Checks\**;HostChecks\**" />
     <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
-    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" />
+    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" ExcludeAssets="analyzers" />
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="ILRepack" Version="2.0.48" PrivateAssets="all" GeneratePathProperty="true" />
     <Compile Include="../Shared/ShaderColor.cs" Link="Shared/ShaderColor.cs" />

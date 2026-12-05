@@ -52,7 +52,7 @@ public sealed class OkLevelsEffect : GpuImageEffect<LevelsToken>
     {
         var settings = Token?.Settings ?? new(); settings.Validate();
         return pipeline.CreateOutput(dc, Environment.SourceImage, (IEffectEnvironment)Environment,
-            Environment.ImagingFactory, shaderId, settings.IsIdentity, shader => LevelsGpu.SetSettings(shader, settings));
+            Environment.ImagingFactory, shaderId, settings.IsIdentity, shader => LevelsGpu.SetSettings(shader, settings, pipeline.DisplayP3));
     }
 
     protected override InspectTokenAction OnInspectTokenChanges(LevelsToken oldToken, LevelsToken newToken) =>
@@ -63,7 +63,7 @@ public sealed class OkLevelsEffect : GpuImageEffect<LevelsToken>
         LevelsSettings settings = Token?.Settings ?? new();
         settings.Validate();
         if (!settings.IsIdentity)
-            LevelsGpu.SetSettings(pipeline.Shader, settings);
+            LevelsGpu.SetSettings(pipeline.Shader, settings, pipeline.DisplayP3);
         base.OnUpdateOutput(dc);
     }
 
@@ -84,6 +84,6 @@ internal static class LevelsGpu
         return id;
     }
 
-    internal static void SetSettings(IDeviceEffect effect, LevelsSettings settings) =>
-        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new LevelsShader(settings)));
+    internal static void SetSettings(IDeviceEffect effect, LevelsSettings settings, int displayP3 = 0) =>
+        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new LevelsShader(settings, displayP3)));
 }

@@ -14,7 +14,9 @@ $definitions = @(
     @{ Project = 'OkCurves'; Name = 'okCurves'; Runtime = 'bundled' },
     @{ Project = 'OkBalance'; Name = 'okBalance'; Runtime = 'bundled' },
     @{ Project = 'LightnessContrast'; Name = 'LightnessContrast'; Runtime = 'bundled' },
-    @{ Project = 'OkBW'; Name = 'OkBW'; Runtime = 'bundled' }
+    @{ Project = 'OkBW'; Name = 'OkBW'; Runtime = 'bundled' },
+    @{ Project = 'OkTransparency'; Name = 'okTransparency'; Runtime = 'bundled' },
+    @{ Project = 'OkReplace'; Name = 'okReplace'; Runtime = 'bundled' }
 )
 $entries = @()
 $versions = @()

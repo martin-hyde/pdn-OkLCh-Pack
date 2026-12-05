@@ -32,9 +32,25 @@ public static class ColorConversion
             -.0041960863 * l - .7034186147 * m + 1.7076147010 * s);
     }
 
+    public static Triple ToDisplayP3(Triple rgb) => new(
+        (0.8224619687 * rgb.X) + (0.1775380313 * rgb.Y),
+        (0.0331941989 * rgb.X) + (0.9668058011 * rgb.Y),
+        (0.0170826307 * rgb.X) + (0.0723974407 * rgb.Y) + (0.9105199286 * rgb.Z));
+
+    public static Triple ClampLinearRgb(Triple rgb, bool displayP3)
+    {
+        static double Clamp(double value) => Math.Clamp(value, 0, 1);
+        if (!displayP3) return new(Clamp(rgb.X), Clamp(rgb.Y), Clamp(rgb.Z));
+        var p3 = ToDisplayP3(rgb);
+        double r = Clamp(p3.X), g = Clamp(p3.Y), b = Clamp(p3.Z);
+        return new(1.2249401763 * r - .2249401763 * g,
+            -.0420569547 * r + 1.0420569547 * g,
+            -.0196375546 * r - .0786360456 * g + 1.0982736002 * b);
+    }
+
     public static bool InGamut(Triple rgb) => rgb.X >= 0 && rgb.X <= 1 && rgb.Y >= 0 && rgb.Y <= 1 && rgb.Z >= 0 && rgb.Z <= 1;
 
-    public static double MaxChroma(double L, double ca, double cb)
+    public static double MaxChroma(double L, double ca, double cb, bool displayP3 = false)
     {
         if (L <= 0 || L >= 1) return 0;
         double x = .3963377774 * ca + .2158037573 * cb;
@@ -44,34 +60,48 @@ public static class ColorConversion
         // Constant-L sRGB slices are not always star-convex (notably near blue).
         // An out-of-gamut pocket contains an RGB channel extremum. Bracket at
         // the earliest such extremum, so bisection cannot skip the first exit.
-        high = BoundAtExtrema(L, ca, cb, x, y, z, 4.0767416621, -3.3077115913, .2309699292, high);
-        high = BoundAtExtrema(L, ca, cb, x, y, z, -1.2684380046, 2.6097574011, -.3413193965, high);
-        high = BoundAtExtrema(L, ca, cb, x, y, z, -.0041960863, -.7034186147, 1.7076147010, high);
+        if (displayP3)
+        {
+            high = BoundAtExtrema(L, ca, cb, x, y, z, 3.1277689871, -2.2571357961, 0.1293668090, high, true);
+            high = BoundAtExtrema(L, ca, cb, x, y, z, -1.0910090476, 2.4133317584, -0.3223227108, high, true);
+            high = BoundAtExtrema(L, ca, cb, x, y, z, -0.0260108131, -0.5080413257, 1.5340521389, high, true);
+        }
+        else
+        {
+            high = BoundAtExtrema(L, ca, cb, x, y, z, 4.0767416621, -3.3077115913, 0.2309699292, high, false);
+            high = BoundAtExtrema(L, ca, cb, x, y, z, -1.2684380046, 2.6097574011, -0.3413193965, high, false);
+            high = BoundAtExtrema(L, ca, cb, x, y, z, -0.0041960863, -0.7034186147, 1.707614701, high, false);
+        }
         double low = 0;
         for (int i = 0; i < 20; i++)
         {
             double c = (low + high) * .5;
-            if (InGamut(ToRgb(L, c * ca, c * cb))) low = c; else high = c;
+            if (InTarget(L, ca, cb, c, displayP3)) low = c; else high = c;
         }
         return low;
     }
 
     private static double BoundAtExtrema(double L, double ca, double cb, double x, double y, double z,
-        double r, double g, double b, double high)
+        double r, double g, double b, double high, bool displayP3)
     {
         double A = 3 * (r * x * x * x + g * y * y * y + b * z * z * z);
         double B = 6 * L * (r * x * x + g * y * y + b * z * z);
         double C = 3 * L * L * (r * x + g * y + b * z);
         if (Math.Abs(A) < 1e-12)
-            return Math.Abs(B) < 1e-12 ? high : BoundAt(L, ca, cb, -C / B, high);
+            return Math.Abs(B) < 1e-12 ? high : BoundAt(L, ca, cb, -C / B, high, displayP3);
         double discriminant = B * B - 4 * A * C;
         if (discriminant < 0) return high;
         double q = -.5 * (B + (B >= 0 ? 1 : -1) * Math.Sqrt(discriminant));
-        high = BoundAt(L, ca, cb, q / A, high);
-        return q == 0 ? high : BoundAt(L, ca, cb, C / q, high);
+        high = BoundAt(L, ca, cb, q / A, high, displayP3);
+        return q == 0 ? high : BoundAt(L, ca, cb, C / q, high, displayP3);
     }
 
-    private static double BoundAt(double L, double ca, double cb, double candidate, double high) =>
-        candidate > 0 && candidate < high && !InGamut(ToRgb(L, candidate * ca, candidate * cb)) ? candidate : high;
+    private static double BoundAt(double L, double ca, double cb, double candidate, double high, bool displayP3) =>
+        candidate > 0 && candidate < high && !InTarget(L, ca, cb, candidate, displayP3) ? candidate : high;
 
+    private static bool InTarget(double L, double ca, double cb, double chroma, bool displayP3)
+    {
+        Triple rgb = ToRgb(L, ca * chroma, cb * chroma);
+        return InGamut(displayP3 ? ToDisplayP3(rgb) : rgb);
+    }
 }

@@ -25,8 +25,8 @@ internal static partial class HostChecks
         var category = Attribute.GetCustomAttribute(typeof(OkBWEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Adjustments registration");
         Check(new PluginSupportInfo().DisplayName == "okB&W" && new PluginSupportInfo().Version == typeof(OkBWEffect).Assembly.GetName().Version, "Metadata");
-        CheckTiles(); CheckDialog(output); CheckSlider(); CreateCharts(output); CheckPerformance();
-        Console.WriteLine($"PASS: {count:N0} host checks: registration/icon, immutable tokens, presets and Custom/None, all slider endpoints, preview/OK/Cancel/reset, repeat/scaling, keyboard, full/tiled/parallel rendering, profiles/alpha, cancellation, source immutability. Saved dialogs and hue/chroma chart.");
+        CheckDialog(output); CheckSlider(); CreateCharts(output);
+        Console.WriteLine($"PASS: {count:N0} host checks: registration/icon, immutable tokens, presets and Custom/None, all slider endpoints, preview/OK/Cancel/reset, repeat/scaling, keyboard. Saved dialogs and hue/chroma chart.");
         return 0;
     }
     private static void CheckMenuLabel(string name, string output)

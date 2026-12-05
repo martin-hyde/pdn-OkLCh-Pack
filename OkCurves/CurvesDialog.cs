@@ -205,7 +205,7 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
         if (settings.IsIdentity && graph.Histogram is not null)
         {
             histogramTimer.Stop(); graph.ResultHistogram = graph.Histogram; graph.ResultHistogramSettings = settings; graph.ResultHistogramPending = false;
-            status.Text = graph.Histogram.Weight == 0 ? "Empty selection" : string.Empty;
+            status.Text = graph.Histogram.Weight == 0 ? "No eligible pixels in histogram." : image?.Sampled == true ? "Sampled histograms" : string.Empty;
             return;
         }
         status.Text = "Updating result histogram…";
@@ -231,7 +231,7 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
             }, cancellation.Token);
             if (disposed || cancellation.IsCancellationRequested || version != histogramVersion || !histogram.Checked) return;
             graph.Histogram = result.Input; graph.ResultHistogram = result.Output; graph.ResultHistogramSettings = snapshot; graph.ResultHistogramPending = false;
-            graph.Invalidate(); status.Text = result.Input.Weight == 0 ? "Empty selection" : string.Empty;
+            graph.Invalidate(); status.Text = result.Input.Weight == 0 ? "No eligible pixels in histogram." : source.Sampled ? "Sampled histograms" : string.Empty;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (!disposed && version == histogramVersion) status.Text = "Histogram unavailable: " + ex.Message; }

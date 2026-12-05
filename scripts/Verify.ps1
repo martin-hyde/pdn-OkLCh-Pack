@@ -22,10 +22,18 @@ try {
         if (-not $SkipBuild) { Invoke-DotNet @('build', "$name/$name.csproj", '-c', 'Release', '-p:BundlePlugin=true') }
         Invoke-DotNet @('run', '--project', "$name/Checks", '-c', 'Release')
     }
+    if (-not $SkipBuild) {
+        foreach ($name in @('OkTransparency', 'OkReplace')) {
+            Invoke-DotNet @('build', "$name/$name.csproj", '-c', 'Release', '-p:BundlePlugin=true')
+        }
+    }
     if ($PaintNetDirectory) {
         $env:OKLCH_BUNDLED_CHECK = '1'
         $PaintNetDirectory = [IO.Path]::GetFullPath($PaintNetDirectory)
         $env:DOTNET_ReadyToRun = '0'
+        foreach ($name in @('OkTransparency', 'OkReplace')) {
+            Invoke-DotNet @('run', '--project', "$name/HostChecks", '-c', 'Release', '-p:UseBundledPlugin=true', '--', $PaintNetDirectory)
+        }
         $env:CHROMAHUE_GPU_CHECK = $null
         $env:CHROMAHUE_BENCHMARK = $null
         $env:OKLEVELS_GPU_CHECK = $null

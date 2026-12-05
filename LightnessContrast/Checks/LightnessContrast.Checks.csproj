@@ -7,8 +7,5 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../Core/*.cs" Link="Core/%(Filename)%(Extension)" />
-    <Compile Include="../../Shared/OklabTone.cs" Link="Shared/OklabTone.cs" />
-    <Compile Include="../../Shared/PixelKernel.cs" Link="Shared/PixelKernel.cs" />
-    <Compile Include="../../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
   </ItemGroup>
 </Project>

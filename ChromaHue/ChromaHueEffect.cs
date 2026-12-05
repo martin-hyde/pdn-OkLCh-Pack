@@ -52,7 +52,7 @@ public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
     {
         var settings = (Token?.Settings ?? new()).Validated();
         return pipeline.CreateOutput(dc, Environment.SourceImage, (IEffectEnvironment)Environment,
-            Environment.ImagingFactory, shaderId, settings.IsIdentity, shader => ChromaGpu.SetSettings(shader, settings));
+            Environment.ImagingFactory, shaderId, settings.IsIdentity, shader => ChromaGpu.SetSettings(shader, settings, pipeline.DisplayP3));
     }
 
     protected override InspectTokenAction OnInspectTokenChanges(ChromaToken oldToken, ChromaToken newToken) =>
@@ -63,7 +63,7 @@ public sealed class ChromaHueEffect : GpuImageEffect<ChromaToken>
         ChromaSettings settings = Token?.Settings ?? new();
         settings = settings.Validated();
         if (!settings.IsIdentity)
-            ChromaGpu.SetSettings(pipeline.Shader, settings);
+            ChromaGpu.SetSettings(pipeline.Shader, settings, pipeline.DisplayP3);
         base.OnUpdateOutput(dc);
     }
 
@@ -84,6 +84,6 @@ internal static class ChromaGpu
         return id;
     }
 
-    internal static void SetSettings(IDeviceEffect effect, ChromaSettings settings) =>
-        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new ChromaShader(settings)));
+    internal static void SetSettings(IDeviceEffect effect, ChromaSettings settings, int displayP3 = 0) =>
+        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new ChromaShader(settings, displayP3)));
 }

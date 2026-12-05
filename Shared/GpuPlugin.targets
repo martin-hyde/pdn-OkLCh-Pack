@@ -1,4 +1,8 @@
 <Project>
+  <Import Project="PackedShader.targets" />
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)RadialGamut.cs" Link="Shared/RadialGamut.cs" />
+  </ItemGroup>
   <Target Name="BundlePlugin" AfterTargets="Build" Condition="'$(BundlePlugin)' == 'true'">
     <ItemGroup>
       <_Linker Include="$(PkgMicrosoft_NET_ILLink_Tasks)\tools\*\illink.dll" />

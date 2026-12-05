@@ -19,8 +19,10 @@ internal readonly partial struct ChromaShader : ID2D1PixelShader
     private readonly int moved;
     private readonly int identity;
 
-    public ChromaShader(ChromaSettings settings)
+    private readonly int displayP3;
+    public ChromaShader(ChromaSettings settings, int displayP3 = 0)
     {
+        this.displayP3 = displayP3;
         var s = settings.Validated();
         double angle = s.HueDegrees * Math.PI / 180;
         adjustments = new((float)Math.Cos(angle), (float)Math.Sin(angle), (float)s.Chroma, (float)s.Lightness);
@@ -55,10 +57,10 @@ internal readonly partial struct ChromaShader : ID2D1PixelShader
             (lab.Y * adjustments.Y + lab.Z * adjustments.X) / C);
         float scaled = C * adjustments.Z;
         bool needsBoundary = vibrance != 0 || (relative != 0 && moved != 0);
-        float limit = RadialGamut.Boundary(L, direction, needsBoundary ? .5f : scaled);
+        float limit = RadialGamut.Boundary(L, direction, needsBoundary ? .5f : scaled, displayP3);
         if (relative != 0 && moved != 0)
         {
-            float sourceLimit = RadialGamut.Boundary(lab.X, lab.YZ / C, .5f);
+            float sourceLimit = RadialGamut.Boundary(lab.X, lab.YZ / C, .5f, displayP3);
             scaled = (sourceLimit <= .000000001f ? 0 : Hlsl.Saturate(C / sourceLimit)) * limit * adjustments.Z;
         }
         float q = limit <= .000000001f ? 1 : Hlsl.Saturate(scaled / limit);
@@ -66,7 +68,7 @@ internal readonly partial struct ChromaShader : ID2D1PixelShader
         float output = Hlsl.Min(desired, limit);
         float3 result = ToRgb(new(L, output * direction.X, output * direction.Y));
         // The boundary is verified directly; saturation removes only numerical residue.
-        result = Hlsl.Saturate(result);
+        result = ClampToTarget(result, displayP3);
         return new(result, pixel.W);
     }
 }

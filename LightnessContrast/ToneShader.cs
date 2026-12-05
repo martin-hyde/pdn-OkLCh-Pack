@@ -12,8 +12,10 @@ internal readonly partial struct ToneShader : ID2D1PixelShader
 {
     private readonly float offset, gain, exposure;
     private readonly int mode, identity;
-    public ToneShader(ToneSettings settings)
+    private readonly int displayP3;
+    public ToneShader(ToneSettings settings, int displayP3 = 0)
     {
+        this.displayP3 = displayP3;
         var s = settings.Validated(); offset = s.Lightness / 100f;
         gain = (float)Math.Pow(2, 2 * s.Contrast / 100d); exposure = (float)Math.Pow(2, s.Exposure);
         mode = (int)s.Mode; identity = s.IsIdentity ? 1 : 0;
@@ -28,7 +30,7 @@ internal readonly partial struct ToneShader : ID2D1PixelShader
             float3 lab = NeutralLab(rgb);
             float L = Hlsl.Saturate(.5f + gain * (lab.X - .5f) + offset);
             if (L == lab.X) return pixel;
-            return new(MapLab(new(L, lab.Y, lab.Z)), pixel.W);
+            return new(MapLab(new(L, lab.Y, lab.Z), displayP3), pixel.W);
         }
         float Y = Hlsl.Dot(rgb, new float3(.2126f, .7152f, .0722f));
         float target = Hlsl.Saturate((.125f + gain * (Y - .125f)) * exposure);
@@ -37,7 +39,8 @@ internal readonly partial struct ToneShader : ID2D1PixelShader
         if (target >= 1) return new(1, 1, 1, pixel.W);
         if (Y <= .00000001f) return new(target, target, target, pixel.W);
         float3 scaled = rgb * (target / Y);
-        float t = Hlsl.Min(Bound(scaled.X, target), Hlsl.Min(Bound(scaled.Y, target), Bound(scaled.Z, target)));
+        float3 gamutRgb = ToTarget(scaled, displayP3);
+        float t = Hlsl.Min(Bound(gamutRgb.X, target), Hlsl.Min(Bound(gamutRgb.Y, target), Bound(gamutRgb.Z, target)));
         return new(Hlsl.Lerp(new float3(target, target, target), scaled, Hlsl.Saturate(t)), pixel.W);
     }
     private static float Bound(float channel, float Y) => channel > Y ? (1 - Y) / (channel - Y) : channel < Y ? Y / (Y - channel) : 1;

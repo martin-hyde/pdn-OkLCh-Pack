@@ -37,14 +37,14 @@ public sealed class BalanceEffect : GpuImageEffect<BalanceToken>
     {
         var settings = Token?.Settings ?? new(); settings = settings.Validated();
         return pipeline.CreateOutput(dc, Environment.SourceImage, (IEffectEnvironment)Environment, Environment.ImagingFactory,
-            shaderId, settings.IsIdentity, shader => OkBalanceGpu.SetSettings(shader, settings));
+            shaderId, settings.IsIdentity, shader => OkBalanceGpu.SetSettings(shader, settings, pipeline.DisplayP3));
     }
     protected override InspectTokenAction OnInspectTokenChanges(BalanceToken before, BalanceToken after) =>
         LinearGpuPipeline.Inspect(before.Settings.IsIdentity, after.Settings.IsIdentity);
     protected override void OnUpdateOutput(IDeviceContext dc)
     {
         var settings = Token?.Settings ?? new(); settings = settings.Validated();
-        if (!(settings.IsIdentity)) OkBalanceGpu.SetSettings(pipeline.Shader, settings);
+        if (!(settings.IsIdentity)) OkBalanceGpu.SetSettings(pipeline.Shader, settings, pipeline.DisplayP3);
         base.OnUpdateOutput(dc);
     }
     protected override void OnInvalidateDeviceResources() { pipeline.Dispose(); base.OnInvalidateDeviceResources(); }
@@ -53,6 +53,6 @@ internal static class OkBalanceGpu
 {
     internal static Guid Register(IDeviceContext dc)
     { dc.Factory.RegisterEffectFromBlob(D2D1PixelShaderEffect.GetRegistrationBlob<BalanceShader>(out Guid id)); return id; }
-    internal static void SetSettings(IDeviceEffect effect, BalanceSettings settings) =>
-        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new BalanceShader(settings)));
+    internal static void SetSettings(IDeviceEffect effect, BalanceSettings settings, int displayP3 = 0) =>
+        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new BalanceShader(settings, displayP3)));
 }

@@ -20,8 +20,10 @@ internal readonly partial struct LevelsShader : ID2D1PixelShader
     private readonly int split;
     private readonly int3 channels;
 
-    public LevelsShader(LevelsSettings s)
+    private readonly int displayP3;
+    public LevelsShader(LevelsSettings s, int displayP3 = 0)
     {
+        this.displayP3 = displayP3;
         endpoints = new((float)s.InputBlack, (float)s.InputWhite, (float)s.OutputBlack, (float)s.OutputWhite);
         gammas = new((float)s.Gamma, (float)s.ShadowGamma, (float)s.HighlightGamma, (float)s.Midpoint);
         softness = new((float)s.ShadowSoftness * .5f, (float)s.HighlightSoftness * .5f);
@@ -63,17 +65,17 @@ internal readonly partial struct LevelsShader : ID2D1PixelShader
         if (chroma == 1) desired = lab.X <= .000001f ? 0 : C * L / lab.X;
         if (chroma >= 2)
         {
-            float oldMax = MaxChroma(lab.X, direction);
-            float relative = oldMax <= .000001f ? 0 : C * MaxChroma(L, direction) / oldMax;
+            float oldMax = MaxChroma(lab.X, direction, displayP3);
+            float relative = oldMax <= .000001f ? 0 : C * MaxChroma(L, direction, displayP3) / oldMax;
             desired = chroma == 3 ? (C + relative) * .5f : relative;
         }
         float3 result = ToRgb(new(L, desired * direction.X, desired * direction.Y));
-        if (!InGamut(result))
+        if (!InGamut(ToTarget(result, displayP3)))
         {
-            desired = Hlsl.Min(desired, MaxChroma(L, direction));
+            desired = Hlsl.Min(desired, MaxChroma(L, direction, displayP3));
             result = ToRgb(new(L, desired * direction.X, desired * direction.Y));
         }
-        result = Hlsl.Saturate(result); // Only floating-point residue remains after chroma reduction.
+        result = ClampToTarget(result, displayP3); // Only floating-point residue remains after chroma reduction.
         return new(result, pixel.W);
     }
 

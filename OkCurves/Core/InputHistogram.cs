@@ -48,11 +48,7 @@ public sealed class InputHistogram
             });
         return result;
     }
-    public static InputHistogram CalculateEncoded(float[] pixels, byte[] selection, CancellationToken cancellation, CurvesKernel? transform = null)
-        => CalculateFloat(pixels, selection, cancellation, transform, false);
     public static InputHistogram CalculateLinear(float[] pixels, byte[] selection, CancellationToken cancellation, CurvesKernel? transform = null)
-        => CalculateFloat(pixels, selection, cancellation, transform, true);
-    private static InputHistogram CalculateFloat(float[] pixels, byte[] selection, CancellationToken cancellation, CurvesKernel? transform, bool linear)
     {
         if (pixels.Length != checked(selection.Length * 4)) throw new ArgumentException("Selection dimensions do not match.");
         cancellation.ThrowIfCancellationRequested();
@@ -65,8 +61,7 @@ public sealed class InputHistogram
                     if ((p & 255) == 0) cancellation.ThrowIfCancellationRequested();
                     int i = p * 4; double weight = selection[p] / 255d * pixels[i + 3];
                     if (weight <= 0) continue;
-                    double r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-                    if (linear) { r = Encode(r); g = Encode(g); b = Encode(b); }
+                    double r = Encode(pixels[i]), g = Encode(pixels[i + 1]), b = Encode(pixels[i + 2]);
                     if (transform is not null && !transform.IsIdentity)
                     { var rgb = transform.Transform(r, g, b); r = rgb.X; g = rgb.Y; b = rgb.Z; }
                     var lab = r == g && g == b ? new Triple(Math.Cbrt(Decode(r)), 0, 0) : ToLab(Decode(r), Decode(g), Decode(b));

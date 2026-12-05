@@ -37,60 +37,9 @@ internal static class HostChecks
         clone.Settings = new() { First = new([new(0, 0), new(.5, .8), new(1, 1)]) };
         Check(token.Settings.IsIdentity, "Token clone mutated original.");
         using (var effect = new CurvesEffect()) Check(effect is GpuImageEffect<CurvesToken>, "GPU renderer not registered.");
-        CheckTiles(); CheckGestures(output); CheckDialog(output); CheckLiveHistograms(output);
-        Console.WriteLine($"PASS: {count:N0} host checks: dialog, map drafts, tokens, gestures, Bézier handles, pencil, presets and menu lifetime, live result histograms, tiles, profiles, alpha, cancellation. Rendered UI previews.");
+        CheckGestures(output); CheckDialog(output); CheckLiveHistograms(output);
+        Console.WriteLine($"PASS: {count:N0} host checks: dialog, map drafts, tokens, gestures, Bézier handles, pencil, presets and menu lifetime, live result histograms. Rendered UI previews.");
         return 0;
-    }
-
-    private static unsafe void CheckTiles()
-    {
-        const int width = 19, height = 73;
-        byte[] pixels = new byte[width * height * 4]; new Random(923).NextBytes(pixels);
-        for (int i = 0; i < pixels.Length; i += 28) pixels[i + 3] = 0;
-        byte[] original = (byte[])pixels.Clone();
-        using IImagingFactory factory = ImagingFactory.CreateRef();
-        using var srgb = factory.CreateColorContext(KnownColorSpace.Srgb);
-        using var p3 = factory.CreateColorContext(KnownColorSpace.DisplayP3);
-        using var source = new ArrayBitmapSource(pixels, width, height);
-        foreach (bool identity in new[] { false, true })
-        foreach (var bounds in new[] { new RectInt32(0, 0, width, height), new RectInt32(3, 2, 7, 65), new RectInt32(18, 72, 1, 1) })
-        {
-            var kernel = new CurvesKernel(identity ? new() : new() { First = new([new(0, 0), new(.5, .8), new(1, 1)]) });
-            int stride = bounds.Width * 4 + 12;
-            byte[] output = Enumerable.Repeat((byte)0xCD, 16 + stride * bounds.Height + 16).ToArray();
-            byte[] expected = (byte[])output.Clone();
-            for (int y = 0; y < bounds.Height; y++) for (int x = 0; x < bounds.Width; x++)
-                kernel.TransformPixel(pixels.AsSpan(((bounds.Top + y) * width + bounds.Left + x) * 4, 4), expected.AsSpan(16 + y * stride + x * 4, 4));
-            fixed (byte* pointer = output)
-            {
-                var region = new RegionPtr<ColorBgra32>((ColorBgra32*)(pointer + 16), bounds.Width, bounds.Height, stride);
-                TileRenderer.Render(source, srgb, srgb, bounds, region, kernel, CancellationToken.None);
-                Check(expected.SequenceEqual(output), "Tile output differs from reference or overwrote row padding.");
-                Array.Fill(output, (byte)0xCD);
-                using var cancellation = new CancellationTokenSource(); cancellation.Cancel(); bool canceled = false;
-                try { TileRenderer.Render(source, srgb, srgb, bounds, region, kernel, cancellation.Token); }
-                catch (OperationCanceledException) { canceled = true; }
-                Check(canceled && output.All(b => b == 0xCD), "Cancellation wrote output.");
-            }
-        }
-        foreach (bool identity in new[] { false, true })
-        {
-            byte[] output = new byte[pixels.Length];
-            var kernel = new CurvesKernel(identity ? new() : new() { First = new([new(0, 0), new(.5, .7), new(1, 1)]) });
-            fixed (byte* p = output)
-                TileRenderer.Render(source, p3, srgb, new(0, 0, width, height), new((ColorBgra32*)p, width, height, width * 4), kernel, CancellationToken.None);
-            if (identity) Check(output.SequenceEqual(pixels), "Profile conversion changed identity output.");
-            else
-            {
-                Check(!output.SequenceEqual(pixels), "Profile conversion lost adjustment.");
-                for (int i = 0; i < output.Length; i += 4)
-                {
-                    Check(output[i + 3] == pixels[i + 3], "Profile conversion changed alpha.");
-                    if (pixels[i + 3] == 0) Check(output.AsSpan(i, 4).SequenceEqual(pixels.AsSpan(i, 4)), "Profile conversion changed hidden RGB.");
-                }
-            }
-        }
-        Check(pixels.SequenceEqual(original) && !source.IsDisposed, "Rendering changed or disposed source pixels.");
     }
 
     private static void CheckGestures(string output)

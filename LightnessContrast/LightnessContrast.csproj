@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>LightnessContrast</AssemblyName>
     <RootNamespace>LightnessContrast</RootNamespace>
-    <Version>2.1.0-preview.1</Version>
+    <Version>3.0.0</Version>
     <Authors>MartinHyde</Authors>
     <Company>MartinHyde</Company>
     <Product>LightnessContrast</Product>
@@ -16,18 +16,17 @@
     <RepositoryUrl>https://github.com/martin-hyde/pdn-OkLCh-Pack</RepositoryUrl>
     <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <PackedShaderType>LightnessContrast.ToneShader</PackedShaderType>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="LightnessContrast.png" />
     <Compile Remove="Checks\**;HostChecks\**" />
     <PackageReference Include="Paint.NET.Plugin.SDK" Version="5.2.0" />
-    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" />
+    <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" ExcludeAssets="analyzers" />
     <PackageReference Include="Microsoft.NET.ILLink.Tasks" Version="11.0.0" PrivateAssets="all" GeneratePathProperty="true" />
     <PackageReference Include="ILRepack" Version="2.0.48" PrivateAssets="all" GeneratePathProperty="true" />
     <Compile Include="../Shared/ShaderColor.cs" Link="Shared/ShaderColor.cs" />
     <Compile Include="../Shared/LinearGpuPipeline.cs" Link="Shared/LinearGpuPipeline.cs" />
-    <Compile Include="../Shared/OklabTone.cs" Link="Shared/OklabTone.cs" />
-    <Compile Include="../Shared/PixelKernel.cs" Link="Shared/PixelKernel.cs" />
     <Compile Include="../Shared/ToneSlider.cs" Link="Shared/ToneSlider.cs" />
     <Compile Include="../Shared/ColorConversion.cs" Link="Shared/ColorConversion.cs" />
   </ItemGroup>

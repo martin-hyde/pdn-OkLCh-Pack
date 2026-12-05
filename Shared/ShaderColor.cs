@@ -31,28 +31,48 @@ internal static class ShaderColor
             -.0041960863f * l - .7034186147f * m + 1.7076147010f * s);
     }
 
+    public static float3 ToDisplayP3(float3 rgb) => new(
+        (0.8224619687f * rgb.X) + (0.1775380313f * rgb.Y),
+        (0.0331941989f * rgb.X) + (0.9668058011f * rgb.Y),
+        (0.0170826307f * rgb.X) + (0.0723974407f * rgb.Y) + (0.9105199286f * rgb.Z));
+
+    public static float3 FromDisplayP3(float3 rgb) => new(
+        (1.2249401763f * rgb.X) + (-0.2249401763f * rgb.Y),
+        (-0.0420569547f * rgb.X) + (1.0420569547f * rgb.Y),
+        (-0.0196375546f * rgb.X) + (-0.0786360456f * rgb.Y) + (1.0982736002f * rgb.Z));
+
+    public static float3 ToTarget(float3 rgb, int displayP3) => displayP3 != 0 ? ToDisplayP3(rgb) : rgb;
+
+    public static float3 ClampToTarget(float3 rgb, int displayP3) => displayP3 != 0
+        ? FromDisplayP3(Hlsl.Saturate(ToDisplayP3(rgb))) : Hlsl.Saturate(rgb);
+
     public static bool InGamut(float3 rgb) => rgb.X >= 0 && rgb.X <= 1 && rgb.Y >= 0 && rgb.Y <= 1 && rgb.Z >= 0 && rgb.Z <= 1;
 
     public static float3 NeutralLab(float3 rgb) => rgb.X == rgb.Y && rgb.Y == rgb.Z
         ? new float3(CubeRoot(rgb.X), 0, 0) : ToLab(rgb);
 
-    public static float3 MapLab(float3 lab)
+    public static float3 MapLab(float3 lab) => MapLab(lab, 0);
+
+    public static float3 MapLab(float3 lab, int displayP3)
     {
         if (lab.X <= 0) return new(0, 0, 0);
         if (lab.X >= 1) return new(1, 1, 1);
         if (lab.Y == 0 && lab.Z == 0) return new(lab.X * lab.X * lab.X, lab.X * lab.X * lab.X, lab.X * lab.X * lab.X);
         float3 rgb = ToRgb(lab);
-        if (!InGamut(rgb))
+        if (!InGamut(ToTarget(rgb, displayP3)))
         {
             float c = Hlsl.Length(lab.YZ);
             if (c < .000000001f) return new(lab.X * lab.X * lab.X, lab.X * lab.X * lab.X, lab.X * lab.X * lab.X);
-            float limit = Hlsl.Min(c, MaxChroma(lab.X, lab.YZ / c));
+            float limit = Hlsl.Min(c, MaxChroma(lab.X, lab.YZ / c, displayP3));
             rgb = ToRgb(new(lab.X, lab.Y * limit / c, lab.Z * limit / c));
         }
-        return Hlsl.Saturate(rgb);
+        return ClampToTarget(rgb, displayP3);
     }
 
-    public static float MaxChroma(float L, float2 direction)
+    public static float MaxChroma(float L, float2 direction, int displayP3) =>
+        displayP3 != 0 ? RadialGamut.Boundary(L, direction, .5f, displayP3) : MaxSrgbChroma(L, direction);
+
+    private static float MaxSrgbChroma(float L, float2 direction)
     {
         if (L <= 0 || L >= 1) return 0;
         float x = .3963377774f * direction.X + .2158037573f * direction.Y;

@@ -58,7 +58,7 @@ public sealed class CurvesEffect : GpuImageEffect<CurvesToken>
             texture?.Dispose(); texture = next;
         }
         else texture.Attach(effect);
-        OkCurvesGpu.SetSettings(effect, settings);
+        OkCurvesGpu.SetSettings(effect, settings, pipeline.DisplayP3);
     }
     protected override void OnInvalidateDeviceResources() { pipeline.Dispose(); texture?.Dispose(); texture = null; base.OnInvalidateDeviceResources(); }
 }
@@ -66,6 +66,6 @@ internal static class OkCurvesGpu
 {
     internal static Guid Register(IDeviceContext dc)
     { dc.Factory.RegisterEffectFromBlob(D2D1PixelShaderEffect.GetRegistrationBlob<CurvesShader>(out Guid id)); return id; }
-    internal static void SetSettings(IDeviceEffect effect, CurvesSettings settings) =>
-        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new CurvesShader(settings)));
+    internal static void SetSettings(IDeviceEffect effect, CurvesSettings settings, int displayP3 = 0) =>
+        effect.SetValue(D2D1PixelShaderEffectProperty.ConstantBuffer, D2D1PixelShader.GetConstantBuffer(new CurvesShader(settings, displayP3)));
 }

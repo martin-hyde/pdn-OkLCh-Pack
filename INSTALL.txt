@@ -1,4 +1,4 @@
-OkLCh Pack 2.1.0-preview.1
+OkLCh Pack 3.0.0
 https://github.com/martin-hyde/pdn-OkLCh-Pack
 
 Requires paint.net 5.2 or newer, Windows x64 (Intel/AMD).
@@ -10,8 +10,8 @@ No .NET SDK or separate ComputeSharp installation is needed.
    C:\Program Files\paint.net\Effects\OkLCh-Pack
    The classic installation also supports:
    Documents\paint.net App Files\Effects\OkLCh-Pack
-4. Restart paint.net. All six plugins appear in the Adjustments menu:
-   Chroma / Hue, okLevels, okCurves, okBalance, Lightness / Contrast, and okB&W.
+4. Restart paint.net. All eight plugins appear in the Adjustments menu:
+   Chroma / Hue, okLevels, okCurves, okBalance, Lightness / Contrast, okB&W, okTransparency, and okReplace.
 
 The OkLCh-Pack folder contains only these runtime files:
    ChromaHue.dll
@@ -20,6 +20,8 @@ The OkLCh-Pack folder contains only these runtime files:
    okBalance.dll
    LightnessContrast.dll
    OkBW.dll
+   okTransparency.dll
+   okReplace.dll
 Icons are embedded. No additional runtime DLLs are needed.
 
 Only the OkLCh-Pack folder goes into Effects. Keep Install.txt, license.txt,
@@ -30,11 +32,11 @@ plugin folders, or their loose DLLs, from your Effects locations before
 installing this pack. This avoids loading duplicate versions. When updating
 this pack, replace the existing OkLCh-Pack folder while paint.net is closed.
 
-All six adjustments use GPU rendering. The standard 8-bit path processes
+All eight adjustments use GPU rendering. The standard 8-bit path processes
 linear scRGB; high-precision/custom profiles retain a raw neutral bypass.
 Gamut mapping remains SDR/sRGB. This preview does not add HDR gamut mapping.
-Histogram and gamut diagnostics are estimates. Alpha is preserved.
-okB&W converts to grayscale at its default settings. The other adjustments
+Histogram and gamut diagnostics are estimates. okTransparency reduces alpha.
+okB&W and okTransparency apply an effect at their defaults. The other adjustments
 preserve the source at neutral settings.
 
 This is a preview. Offscreen numeric, GPU and dialog checks are automated;

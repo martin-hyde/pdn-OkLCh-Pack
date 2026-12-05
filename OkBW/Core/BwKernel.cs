@@ -3,7 +3,7 @@ using static PerceptualColor.ColorConversion;
 
 namespace OkBW.Core;
 
-public sealed class BwKernel : IPixelKernel
+public sealed class BwKernel
 {
     public BwSettings Settings { get; }
     // Even at defaults, colored source pixels must become gray.

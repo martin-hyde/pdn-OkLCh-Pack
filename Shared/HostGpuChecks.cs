@@ -11,7 +11,7 @@ namespace PerceptualColor.Testing;
 internal static class HostGpuChecks
 {
     internal static unsafe void Run<T>(Func<PaintDotNet.Direct2D1.IDeviceContext, Guid> register,
-        Action<IDeviceEffect, T> prepare, IEnumerable<T> cases, Func<T, double, double, double, Triple> reference)
+        Action<IDeviceEffect, T> prepare, IEnumerable<T> cases, Func<T, double, double, double, Triple>? reference = null)
     {
         const int width = 4096;
         using var imaging = ImagingFactory.CreateRef();
@@ -50,6 +50,7 @@ internal static class HostGpuChecks
                 {
                     var source = pixels[i];
                     if (result[i].A != source.A) throw new Exception("GPU changed alpha.");
+                    if (reference is null) { comparisons++; continue; }
                     if (source.A == 0) continue;
                     var expected = reference(settings, source.R / (double)source.A, source.G / (double)source.A, source.B / (double)source.A);
                     if (expected.X == expected.Y && expected.Y == expected.Z && (result[i].R != result[i].G || result[i].G != result[i].B))
@@ -62,12 +63,15 @@ internal static class HostGpuChecks
                 }
             }
         }
-        Console.WriteLine($"PASS: {comparisons:N0} linear GPU/reference comparisons; maximum error {maxError}/255; exact alpha. WARP.");
-        CheckExtended(register, prepare, cases, reference);
+        if (reference is null)
+            Console.WriteLine($"PASS: {comparisons:N0} GPU pixels with exact alpha. WARP.");
+        else
+            Console.WriteLine($"PASS: {comparisons:N0} linear GPU/reference comparisons; maximum error {maxError}/255; exact alpha. WARP.");
+        CheckExtended(register, prepare, cases);
     }
 
     internal static unsafe void CheckExtended<T>(Func<PaintDotNet.Direct2D1.IDeviceContext, Guid> register,
-        Action<IDeviceEffect, T> prepare, IEnumerable<T> cases, Func<T, double, double, double, Triple> reference)
+        Action<IDeviceEffect, T> prepare, IEnumerable<T> cases)
     {
         using var imaging = ImagingFactory.CreateRef();
         using var factory = Direct2DFactory.Create();

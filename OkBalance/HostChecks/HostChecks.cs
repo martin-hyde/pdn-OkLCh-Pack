@@ -16,7 +16,6 @@ internal static partial class HostChecks
     internal static int Run(string output)
     {
         if (Environment.GetEnvironmentVariable("OKLCH_GPU_CHECK") == "1") { GpuChecks.Run(); return 0; }
-        if (System.Environment.GetEnvironmentVariable("OKBALANCE_BENCHMARK") == "1") { CheckRenderPerformance(); return 0; }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2); Application.EnableVisualStyles();
         FluentUiChecks.Run();
         CheckNumericLimits();
@@ -31,8 +30,8 @@ internal static partial class HostChecks
         Check(new PluginSupportInfo().Version == typeof(BalanceEffect).Assembly.GetName().Version, "Support version mismatch.");
         var token = new BalanceToken(); var clone = (BalanceToken)token.Clone(); clone.Settings = new() { Shadow = new(0, -.04) };
         Check(token.Settings.IsIdentity, "Token clone mutated original.");
-        CheckTiles(); CheckWheel(); CheckDialog(output); CheckSlider(); CheckWeightGraph(output); CheckGraphPreview(); CheckDragRedraws();
-        Console.WriteLine($"PASS: {count:N0} host checks: metadata, embedded logo, immutable tokens, wheel and slider gestures and keyboard, synchronized controls, continuous previews, unrelated redraw regression, resets, boundaries, tile bounds and padding, profiles, hidden RGB, alpha, cancellation. Saved dialog previews.");
+        CheckWheel(); CheckDialog(output); CheckSlider(); CheckWeightGraph(output); CheckGraphPreview(); CheckDragRedraws();
+        Console.WriteLine($"PASS: {count:N0} host checks: metadata, embedded logo, immutable tokens, wheel and slider gestures and keyboard, synchronized controls, continuous previews, unrelated redraw regression, resets, boundaries. Saved dialog previews.");
         return 0;
     }
 

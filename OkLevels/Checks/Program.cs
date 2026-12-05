@@ -5,16 +5,6 @@ using System.Diagnostics;
 int checks = 0;
 void Check(bool pass, string name) { checks++; if (!pass) throw new Exception(name); }
 var random = new Random(57183);
-foreach (var mode in Enum.GetValues<ColorMode>())
-{
-    var neutral = new LevelsSettings { Mode = mode };
-    for (int i = 0; i < 10000; i++)
-    {
-        byte[] pixel = new byte[4]; random.NextBytes(pixel); byte[] output = new byte[4];
-        ColorMath.TransformPixel(pixel, output, neutral);
-        Check(pixel.SequenceEqual(output), "Neutral identity, including hidden RGB");
-    }
-}
 foreach (double p in new[] { .01, .05, .25, .5, .9, .99 })
 foreach (double gs in new[] { .1, .25, 1, 3, 10 })
 foreach (double gh in new[] { .1, .25, 1, 3, 10 })
@@ -69,14 +59,6 @@ for (int i = 0; i < 256; i++)
     double expected = .05 + .9 * Math.Pow(Math.Clamp((x - .1) / .8, 0, 1), 1 / 2.2);
     Check(Math.Abs(c.X - expected) < 1e-12 && c.Y == x, "Conventional formula and disabled channel pass-through");
 }
-byte[] transparentPixel = [1, 100, 250, 0], rendered = new byte[4];
-ColorMath.TransformPixel(transparentPixel, rendered, rgbSettings);
-Check(transparentPixel.SequenceEqual(rendered), "Transparent hidden RGB preserved");
-for (int a = 0; a < 256; a++)
-{
-    ColorMath.TransformPixel([25, 100, 240, (byte)a], rendered, rgbSettings);
-    Check(rendered[3] == a, "Alpha preserved");
-}
 var empty = new Histogram(ColorMode.Oklab);
 Check(empty.Auto(new(), new()).IsIdentity, "Empty Auto neutral");
 var flat = new Histogram(ColorMode.Oklab); flat.Add(.5, .5, .5, 1);
@@ -87,4 +69,7 @@ var auto = distribution.Auto(new() { Mode = ColorMode.Rgb, Gamma = 2, OutputBlac
 Check(auto.InputBlack > .07 && auto.InputWhite < .8 && auto.Gamma == 2 && auto.OutputBlack == .1, "Auto endpoints only");
 bool invalid = false; try { new LevelsSettings { InputBlack = 1 }.Validate(); } catch (ArgumentException) { invalid = true; }
 Check(invalid, "Reject coincident endpoints");
-Console.WriteLine($"PASS: {checks:N0} assertions (identity, tonal monotonicity, hue/gamut, channels, transparency, Auto).");
+var p3Red = new Triple(ColorConversion.Encode(1.2249401763), ColorConversion.Encode(-.0420569547), ColorConversion.Encode(-.0196375546));
+var p3Mapped = ColorMath.Transform(p3Red.X, p3Red.Y, p3Red.Z, new LevelsSettings { Gamma = 1.01 }, displayP3: true);
+Check(p3Mapped.X > 1 && p3Mapped.Y < 0, "The P3 output estimate clipped a P3-only color to sRGB.");
+Console.WriteLine($"PASS: {checks:N0} assertions (tonal monotonicity, hue/gamut, channels, Auto).");

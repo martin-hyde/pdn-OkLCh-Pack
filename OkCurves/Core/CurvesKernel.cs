@@ -7,9 +7,11 @@ public sealed class CurvesKernel
 {
     public CurvesSettings Settings { get; }
     public bool IsIdentity { get; }
+    private readonly bool displayP3;
     private readonly CurveLut first, second;
-    public CurvesKernel(CurvesSettings settings)
+    public CurvesKernel(CurvesSettings settings, bool displayP3 = false)
     {
+        this.displayP3 = displayP3;
         settings.Validate(); Settings = settings; IsIdentity = settings.IsIdentity;
         first = new(settings.First, MapInfo.For(settings.Map).Periodic);
         second = new(settings.Second, false);
@@ -61,8 +63,8 @@ public sealed class CurvesKernel
         bool changesLightnessOrHue = Settings.Map is not (TransferMap.ChromaToChroma or TransferMap.HueToChroma or TransferMap.LightnessToChroma or TransferMap.OpponentChannels);
         if (Settings.GamutRelative && changesLightnessOrHue && C > 1e-12)
         {
-            double oldMax = MaxChroma(L, Math.Cos(h * Math.PI / 180), Math.Sin(h * Math.PI / 180));
-            targetC = oldMax > 1e-6 ? C * MaxChroma(targetL, ca, cb) / oldMax : 0;
+            double oldMax = MaxChroma(L, Math.Cos(h * Math.PI / 180), Math.Sin(h * Math.PI / 180), displayP3);
+            targetC = oldMax > 1e-6 ? C * MaxChroma(targetL, ca, cb, displayP3) / oldMax : 0;
         }
         if (targetC < 1e-12)
         {
@@ -70,12 +72,13 @@ public sealed class CurvesKernel
             return new(gray, gray, gray);
         }
         var rgb = ToRgb(targetL, targetC * ca, targetC * cb);
-        if (!InGamut(rgb))
+        if (!InGamut(displayP3 ? ToDisplayP3(rgb) : rgb))
         {
-            targetC = Math.Min(targetC, MaxChroma(targetL, ca, cb));
+            targetC = Math.Min(targetC, MaxChroma(targetL, ca, cb, displayP3));
             rgb = ToRgb(targetL, targetC * ca, targetC * cb);
         }
-        return new(Encode(Math.Clamp(rgb.X, 0, 1)), Encode(Math.Clamp(rgb.Y, 0, 1)), Encode(Math.Clamp(rgb.Z, 0, 1)));
+        rgb = ClampLinearRgb(rgb, displayP3);
+        return new(Encode(rgb.X), Encode(rgb.Y), Encode(rgb.Z));
     }
 
     public void TransformPixel(ReadOnlySpan<byte> source, Span<byte> output)

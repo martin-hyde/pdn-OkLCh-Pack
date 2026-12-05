@@ -40,18 +40,19 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
     private readonly System.Windows.Forms.Timer histogramTimer = new() { Interval = 180 };
     private readonly ToolTip tips = new();
     private CancellationTokenSource? histogramCancellation;
+    private readonly ImageAnalysis? analysisFixture;
     private ImageAnalysis? image;
     private Histogram? inputHistogram;
     private (ColorMode Mode, AutoOptions Options)? inputKey;
     private bool syncing;
     private bool loaded;
     private bool disposed;
-    private bool autoPending;
+    private bool imageRespectsSelection;
     private bool showAdvanced;
 
     public LevelsDialog(ImageAnalysis? analysis = null)
     {
-        image = analysis;
+        image = analysisFixture = analysis;
         Text = "okLevels"; FluentDesign.Initialize(this);
         AutoScaleMode = AutoScaleMode.Dpi; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
@@ -188,7 +189,8 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
         base.OnLoaded(); loaded = true;
         try
         {
-            image ??= ImageAnalysis.Capture(Environment, Services.GetService<IImagingFactory>()!);
+            image ??= ImageAnalysis.Capture(Environment, Services.GetService<IImagingFactory>()!, autoOptions.RespectSelection);
+            imageRespectsSelection = autoOptions.RespectSelection;
             QueueHistograms();
         }
         catch (Exception ex) { status.Text = "Histogram unavailable: " + ex.Message; }
@@ -217,7 +219,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
     private void Change(Action action)
     {
         if (syncing) return;
-        autoPending = false; action(); SyncControls();
+        action(); SyncControls();
         if (!loaded) return;
         previewTimer.Stop(); previewTimer.Start(); QueueHistograms();
     }
@@ -272,7 +274,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
 
     private async void StartHistograms()
     {
-        if (image is null || disposed) return;
+        if (disposed) return;
         histogramCancellation?.Cancel(); histogramCancellation?.Dispose();
         var cancellation = histogramCancellation = new();
         CancellationToken token = cancellation.Token;
@@ -280,17 +282,22 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
         Histogram? cached = inputKey == key ? inputHistogram : null;
         try
         {
+            if (image is null || imageRespectsSelection != options.RespectSelection)
+            {
+                image = analysisFixture ?? ImageAnalysis.Capture(Environment, Services.GetService<IImagingFactory>()!, options.RespectSelection);
+                imageRespectsSelection = options.RespectSelection;
+            }
+            var snapshot = image;
             var result = await Task.Run(() =>
             {
-                Histogram input = cached ?? image.Calculate(s, options, false, token);
-                Histogram output = s.IsIdentity ? input : image.Calculate(s, options, true, token);
+                Histogram input = cached ?? snapshot.Calculate(s, options, false, token);
+                Histogram output = s.IsIdentity ? input : snapshot.Calculate(s, options, true, token);
                 return (input, output);
             }, token);
             if (disposed || cancellation.IsCancellationRequested) return;
             inputHistogram = result.input; inputKey = key;
             graph.InputHistogram = result.input; graph.OutputHistogram = result.output; graph.Invalidate();
-            status.Text = result.input.Weight == 0 ? "Empty selection" : string.Empty;
-            if (autoPending) { autoPending = false; RunAuto(); }
+            status.Text = result.input.Weight == 0 ? "No eligible pixels in histogram." : snapshot.Sampled ? "Sampled histograms" : string.Empty;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { if (!disposed && !token.IsCancellationRequested) status.Text = "Histogram unavailable: " + ex.Message; }
@@ -298,12 +305,20 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
 
     private void RunAuto()
     {
-        if (image is null) return;
-        if (inputHistogram is null || inputKey != (settings.Mode, autoOptions))
-        { autoPending = true; QueueHistograms(); return; }
+        Histogram histogram;
+        try
+        {
+            histogram = analysisFixture?.Calculate(settings, autoOptions, false, CancellationToken.None) ??
+                ImageAnalysis.CalculateAutoInput(Environment, Services.GetService<IImagingFactory>()!, settings, autoOptions);
+        }
+        catch (Exception ex)
+        {
+            status.Text = "Auto unavailable: " + ex.Message;
+            return;
+        }
         Change(() =>
         {
-            var automatic = inputHistogram.Auto(settings, autoOptions);
+            var automatic = histogram.Auto(settings, autoOptions);
             double scale = settings.Mode == ColorMode.Rgb ? 255 : 1000;
             double black = Math.Round(automatic.InputBlack * scale) / scale;
             double white = Math.Round(automatic.InputWhite * scale) / scale;

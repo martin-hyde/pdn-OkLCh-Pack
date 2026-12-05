@@ -1,6 +1,6 @@
 # okCurves
 
-The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+Version 3.0.0 uses the shared linear-scRGB GPU pipeline. See the pack README for the color handling and validation limits.
 
 Part of [OkLCh Pack](../README.md).
 
@@ -61,7 +61,7 @@ Preview and final output use the same GPU shader and immutable settings. Exact p
 
 Hue-input adjustments fade in with `smoothstep(0.001, 0.02, C)` to avoid hue-dependent changes in nearly neutral pixels. Lightness is clamped to 0–1; excessive chroma is reduced to the sRGB gamut at the target lightness and hue. The editing ranges are sRGB-oriented, rather than universal Oklab bounds. Source inputs beyond the displayed range use the nearest endpoint.
 
-Histograms retain a float scRGB source/selection snapshot until the dialog closes. Background CPU reference calculations reuse it and honor cancellation. Result histograms estimate adjusted pixels before host selection blending and final document quantization. Offscreen runtime checks exercise the bundled GPU renderer; real-hardware canvas performance remains a preview validation step.
+Histograms retain a float scRGB source and selection sample of up to 512 × 512 pixels until the dialog closes. Background CPU reference calculations reuse it and honor cancellation. Result histograms estimate adjusted pixels before host selection blending and final document quantization. Offscreen runtime checks exercise the bundled GPU renderer; real-hardware canvas performance remains a preview validation step.
 
 ## Build and verify
 

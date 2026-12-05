@@ -43,7 +43,7 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
         tips.SetToolTip(original, "Reference colors at Oklch L = 0.70, C = 0.10, in 0–360° hue order. This is not an image histogram.");
         tips.SetToolTip(adjusted, "The same reference colors after all adjustments and gamut mapping. Use the canvas to judge the image.");
         tips.SetToolTip(preservation, "Absolute keeps Oklch chroma where possible. Gamut-relative keeps the fraction of available sRGB chroma when hue or lightness changes.");
-        tips.SetToolTip(warning, "Analyze every selected, nontransparent source pixel. Nonzero selection coverage counts once. This CPU sRGB reference estimates the GPU result.");
+        tips.SetToolTip(warning, "Estimate chroma reduction among selected, nontransparent pixels in the target gamut. Large selections are sampled.");
         SyncControls();
     }
 
@@ -164,9 +164,9 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
             var source = image;
             GamutCount count = await Task.Run(() => source.Calculate(snapshot, token), token);
             if (disposed || token.IsCancellationRequested || current != generation || !warning.Checked) return;
-            status.Text = count.Eligible == 0 ? "No eligible selected pixels." :
-                $"≈ {100d * count.Reduced / count.Eligible:F2}% require chroma reduction (sRGB reference).";
-            tips.SetToolTip(status, $"Full-image CPU count: {count.Reduced:N0} of {count.Eligible:N0} eligible pixels. Approximate GPU result; shader precision and source quantization may differ.");
+            status.Text = count.Eligible == 0 ? "No eligible pixels in the sample." :
+                $"≈ {100d * count.Reduced / count.Eligible:F2}% require chroma reduction{(source.Sampled ? " (sampled)" : string.Empty)}.";
+            tips.SetToolTip(status, $"CPU analysis: {count.Reduced:N0} of {count.Eligible:N0} eligible pixels in the analysis. Approximate GPU result; shader precision and source quantization may differ.");
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)

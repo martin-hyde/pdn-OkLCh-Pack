@@ -1,6 +1,6 @@
 # okBalance
 
-The current 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline. CPU math and tile routines are retained as independent regression references. See the pack README for the preview color contract and validation limits.
+Version 3.0.0 uses the shared linear-scRGB GPU pipeline. See the pack README for the color handling and validation limits.
 
 Three-way Oklab color balance for paint.net 5.2 or newer on Windows x64.
 
@@ -12,7 +12,7 @@ Tint **shadows**, **midtones**, and **highlights** independently using three col
 
 Close paint.net. Copy `okBalance.dll` into the existing `Effects/OkLCh-Pack` folder, then restart paint.net and open **Adjustments → okBalance**. No extra runtime DLLs or .NET SDK are needed. The logo is embedded.
 
-The six-plugin **2.0.0** `.7z` pack includes okBalance.
+The eight-plugin **3.0.0** `.7z` pack includes okBalance.
 
 ## Controls
 
@@ -48,9 +48,9 @@ $env:DOTNET_ReadyToRun = '0'
 dotnet run --project OkBalance/HostChecks -c Release -- 'C:\Program Files\paint.net' 'OkBalance/artifacts'
 ```
 
-The pack's `scripts/Verify.ps1`, `scripts/Render-Icons.ps1`, and `scripts/Package.ps1` also include okBalance. `scripts/Package-OkBalance.ps1` forwards to the combined `.7z` packager. The plugin has no bundled ComputeSharp dependency. Numeric checks cover neutral passthrough, weights, vector cancellation, strength, gamut mapping, endpoints, alpha, determinism, invalid settings, and prepared pixel output against the analytic reference. Host checks cover dialog interactions and continuous previews, slider buffering and unrelated redraws, tokens, tile bounds and padding, color profiles, hidden RGB, and cancellation. These offscreen runtime checks do not substitute for a full in-editor image workflow.
+The pack's `scripts/Verify.ps1`, `scripts/Render-Icons.ps1`, and `scripts/Package.ps1` also include okBalance. `scripts/Package-OkBalance.ps1` forwards to the combined `.7z` packager. Numeric checks cover neutral settings, weights, vector cancellation, strength, gamut mapping, and settings validation. Host checks cover dialog interactions and continuous previews, slider buffering and unrelated redraws, tokens, GPU alpha preservation, and extended scRGB output. These offscreen runtime checks do not substitute for a full in-editor image workflow.
 
-Set `OKBALANCE_BENCHMARK=1` when running HostChecks to measure the CPU tile renderer on a fixed 1024×1024 sRGB fixture (single thread, median of three after warmup). This is a renderer microbenchmark; paint.net schedules its own tiles and interactive preview work.
+
 
 The editable vector logo is `okBalance.svg`; `okBalance.png` is the embedded 32×32 export.
 

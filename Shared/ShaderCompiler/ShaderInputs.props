@@ -1,0 +1,14 @@
+<Project>
+  <ItemGroup>
+    <_ShaderSource Include="$(MSBuildThisFileDirectory)..\ShaderColor.cs;$(MSBuildThisFileDirectory)..\RadialGamut.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'ChromaHue.ChromaShader'" Include="$(MSBuildThisFileDirectory)..\..\ChromaHue\ChromaShader.cs;$(MSBuildThisFileDirectory)..\..\ChromaHue\Core\ChromaSettings.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkLevels.LevelsShader'" Include="$(MSBuildThisFileDirectory)..\..\OkLevels\LevelsShader.cs;$(MSBuildThisFileDirectory)..\..\OkLevels\Core\LevelsSettings.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkCurves.CurvesShader'" Include="$(MSBuildThisFileDirectory)..\..\OkCurves\CurvesShader.cs;$(MSBuildThisFileDirectory)..\..\OkCurves\Core\Curve.cs;$(MSBuildThisFileDirectory)..\..\OkCurves\Core\TransferMap.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkBalance.BalanceShader'" Include="$(MSBuildThisFileDirectory)..\..\OkBalance\BalanceShader.cs;$(MSBuildThisFileDirectory)..\..\OkBalance\Core\BalanceSettings.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'LightnessContrast.ToneShader'" Include="$(MSBuildThisFileDirectory)..\..\LightnessContrast\ToneShader.cs;$(MSBuildThisFileDirectory)..\..\LightnessContrast\Core\ToneSettings.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkBW.BwShader'" Include="$(MSBuildThisFileDirectory)..\..\OkBW\BwShader.cs;$(MSBuildThisFileDirectory)..\..\OkBW\Core\BwSettings.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkTransparency.TransparencyShader' Or '$(PackedShaderType)' == 'OkReplace.ReplaceShader'" Include="$(MSBuildThisFileDirectory)..\ColorMatchShader.cs;$(MSBuildThisFileDirectory)..\ColorConversion.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkTransparency.TransparencyShader'" Include="$(MSBuildThisFileDirectory)..\..\OkTransparency\TransparencyShader.cs" />
+    <_ShaderSource Condition="'$(PackedShaderType)' == 'OkReplace.ReplaceShader'" Include="$(MSBuildThisFileDirectory)..\..\OkReplace\ReplaceShader.cs" />
+  </ItemGroup>
+</Project>

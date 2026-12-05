@@ -1,6 +1,6 @@
 # Chroma / Hue
 
-The 2.1.0-preview.1 source uses the shared linear-scRGB GPU pipeline and floating-point analysis capture. Standard 8-bit profiles use automatic host color conversion; higher-precision/custom profiles retain a raw neutral bypass. See the pack README for preview validation limits.
+Version 3.0.0 uses the shared linear-scRGB GPU pipeline and floating-point analysis capture. Standard 8-bit profiles use automatic host color conversion; higher-precision/custom profiles retain a raw neutral bypass. See the pack README for validation details.
 
 Part of [OkLCh Pack](../README.md).
 

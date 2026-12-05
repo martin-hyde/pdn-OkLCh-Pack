@@ -6,12 +6,12 @@
     <Nullable>enable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
-    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated</CompilerGeneratedFilesOutputPath>
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated\$(Configuration)</CompilerGeneratedFilesOutputPath>
   </PropertyGroup>
+  <Import Project="ShaderInputs.props" />
   <ItemGroup>
-    <Compile Include="..\LevelsShader.cs" Link="LevelsShader.cs" />
-    <Compile Include="..\Core\LevelsSettings.cs" Link="LevelsSettings.cs" />
-    <Compile Include="..\..\Shared\ShaderColor.cs" Link="ShaderColor.cs" />
+    <Compile Include="@(_ShaderSource)" />
+    <Using Include="$(PackedShaderType)" Alias="PackedShader" />
     <PackageReference Include="ComputeSharp.D2D1" Version="3.2.0" />
     <Reference Include="Microsoft.CodeAnalysis" HintPath="$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.dll" />
     <Reference Include="Microsoft.CodeAnalysis.CSharp" HintPath="$(MSBuildToolsPath)\Roslyn\bincore\Microsoft.CodeAnalysis.CSharp.dll" />

@@ -151,7 +151,7 @@ internal static class Checks
         while (watch.ElapsedMilliseconds < 10000)
         {
             Application.DoEvents();
-            if (Status(form).Text.Contains("sRGB reference")) { Pump(60); return; }
+            if (Status(form).Text.Contains("require chroma reduction")) { Pump(60); return; }
             if (Status(form).Text.Contains("unavailable")) throw new Exception(Status(form).Text);
             Thread.Sleep(10);
         }

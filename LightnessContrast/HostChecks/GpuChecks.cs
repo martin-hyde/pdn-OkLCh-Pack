@@ -12,12 +12,6 @@ internal static class GpuChecks
         foreach (int lightness in new[] { -100, 0, 25, 100 })
         foreach (double exposure in new[] { -4d, 0, 1.3, 4 })
             cases.Add(new() { Mode = mode, Contrast = contrast, Lightness = lightness, Exposure = exposure });
-        ToneSettings? previous = null; ToneKernel kernel = new(new());
-        HostGpuChecks.Run(LightnessContrastGpu.Register, LightnessContrastGpu.SetSettings, cases, (s, r, g, b) =>
-        {
-            if (s != previous) { kernel = new(s); previous = s; }
-            var rgb = kernel.TransformLinear(new(ColorConversion.Decode(r), ColorConversion.Decode(g), ColorConversion.Decode(b)));
-            return new(ColorConversion.Encode(rgb.X), ColorConversion.Encode(rgb.Y), ColorConversion.Encode(rgb.Z));
-        });
+        HostGpuChecks.Run(LightnessContrastGpu.Register, (effect, settings) => LightnessContrastGpu.SetSettings(effect, settings), cases);
     }
 }

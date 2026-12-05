@@ -1,7 +1,12 @@
-OkLCh Pack 1.0.1 — Third-party notices
+OkLCh Pack — Third-party notices
 
-Chroma / Hue and okLevels contain merged ComputeSharp components.
-The following license applies to those components.
+All six plugins (Chroma / Hue, okLevels, okCurves, okBalance,
+Lightness / Contrast, and okB&W) contain trimmed and merged ComputeSharp
+runtime components. ComputeSharp also compiles their C# shaders at build
+time. Each plugin stores its compiled shader as a Brotli-compressed resource
+and decompresses it once when first used.
+
+The following license applies to the included ComputeSharp components.
 
 ComputeSharp.Core 3.2.0 and ComputeSharp.D2D1 3.2.0
 https://github.com/Sergio0694/ComputeSharp

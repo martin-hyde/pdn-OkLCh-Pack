@@ -13,8 +13,10 @@ internal readonly partial struct CurvesShader : ID2D1PixelShader
 {
     [D2DResourceTextureIndex(1)] private readonly D2D1ResourceTexture1D<float4> curves;
     private readonly int firstCount, secondCount, secondOffset, map, relative, identity;
-    public CurvesShader(CurvesSettings settings)
+    private readonly int displayP3;
+    public CurvesShader(CurvesSettings settings, int displayP3 = 0)
     {
+        this.displayP3 = displayP3;
         curves = default; firstCount = settings.First.Points.Length - 1; secondCount = settings.Second.Points.Length - 1;
         secondOffset = firstCount * 2; map = (int)settings.Map; relative = settings.GamutRelative ? 1 : 0; identity = settings.IsIdentity ? 1 : 0;
     }
@@ -72,17 +74,18 @@ internal readonly partial struct CurvesShader : ID2D1PixelShader
         if (map != 2 && map != 3 && map != 7 && map != 9 && C > .000000000001f) direction = lab.YZ / C;
         if (relative != 0 && map != 1 && map != 2 && map != 4 && map != 6 && C > .000000000001f)
         {
-            float oldMax = RadialGamut.Boundary(L, lab.YZ / C, .5f);
-            targetC = oldMax > .000001f ? C * RadialGamut.Boundary(targetL, direction, .5f) / oldMax : 0;
+            float oldMax = RadialGamut.Boundary(L, lab.YZ / C, .5f, displayP3);
+            targetC = oldMax > .000001f ? C * RadialGamut.Boundary(targetL, direction, .5f, displayP3) / oldMax : 0;
         }
         float3 result = ToRgb(new(targetL, targetC * direction.X, targetC * direction.Y));
-        bool residueOnly = result.X >= -.000002f && result.Y >= -.000002f && result.Z >= -.000002f &&
-            result.X <= 1.000002f && result.Y <= 1.000002f && result.Z <= 1.000002f;
+        float3 targetRgb = ToTarget(result, displayP3);
+        bool residueOnly = targetRgb.X >= -.000002f && targetRgb.Y >= -.000002f && targetRgb.Z >= -.000002f &&
+            targetRgb.X <= 1.000002f && targetRgb.Y <= 1.000002f && targetRgb.Z <= 1.000002f;
         if (!residueOnly)
         {
-            targetC = RadialGamut.Boundary(targetL, direction, targetC);
+            targetC = RadialGamut.Boundary(targetL, direction, targetC, displayP3);
             result = ToRgb(new(targetL, targetC * direction.X, targetC * direction.Y));
         }
-        return new(Hlsl.Saturate(result), pixel.W);
+        return new(ClampToTarget(result, displayP3), pixel.W);
     }
 }

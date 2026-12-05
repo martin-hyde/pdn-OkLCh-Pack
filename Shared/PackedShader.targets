@@ -1,0 +1,33 @@
+<Project>
+  <PropertyGroup>
+    <PackedShaderDirectory>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)\obj\$(Configuration)\$(TargetFramework)\packedshader'))</PackedShaderDirectory>
+    <_ShaderCompilerDirectory>$(MSBuildThisFileDirectory)ShaderCompiler\</_ShaderCompilerDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <_PackedShaderInputs Include="$(MSBuildProjectFullPath);$(MSBuildThisFileFullPath);$(_ShaderCompilerDirectory)*.cs;$(_ShaderCompilerDirectory)*.csproj;$(_ShaderCompilerDirectory)ShaderInputs.props" />
+    <Compile Include="$(MSBuildThisFileDirectory)PackedShaderBytecode.cs" Link="Shared/PackedShaderBytecode.cs" />
+    <EmbeddedResource Include="$(PackedShaderDirectory)\Shader.br" LogicalName="OkLCh.PackedShader.br" />
+  </ItemGroup>
+  <!-- Keep the tool's dependency list and incremental-build inputs in one place. -->
+  <Import Project="ShaderCompiler/ShaderInputs.props" />
+  <ItemGroup>
+    <_PackedShaderInputs Include="@(_ShaderSource)" />
+  </ItemGroup>
+  <Target Name="GeneratePackedShader" BeforeTargets="PrepareResources"
+          Inputs="@(_PackedShaderInputs)"
+          Outputs="$(PackedShaderDirectory)\Shader.br;$(PackedShaderDirectory)\Shader.g.cs;$(PackedShaderDirectory)\Shader.ready">
+    <Error Condition="'$(PackedShaderType)' == ''" Text="Set PackedShaderType to the plugin's fully qualified shader type." />
+    <PropertyGroup>
+      <_ShaderDotNetHost>$([System.IO.Path]::GetFullPath('$(MSBuildToolsPath)\..\..\dotnet.exe'))</_ShaderDotNetHost>
+    </PropertyGroup>
+    <!-- Each plugin owns the tool's artifacts so concurrent builds cannot race
+         while compiling the shared tool or reading its generated descriptors. -->
+    <Exec Command="&quot;$(_ShaderDotNetHost)&quot; run --project &quot;$(_ShaderCompilerDirectory)ShaderCompiler.csproj&quot; -c $(Configuration) --artifacts-path &quot;$(PackedShaderDirectory)\compiler&quot; -p:PackedShaderType=&quot;$(PackedShaderType)&quot; -p:CompilerGeneratedFilesOutputPath=&quot;$(PackedShaderDirectory)\generated&quot; -- &quot;$(PackedShaderType)&quot; &quot;$(PackedShaderDirectory)&quot; &quot;$(PackedShaderDirectory)\generated&quot;" />
+  </Target>
+  <Target Name="IncludePackedShader" BeforeTargets="CoreCompile" DependsOnTargets="GeneratePackedShader">
+    <ItemGroup>
+      <Compile Include="$(PackedShaderDirectory)\Shader.g.cs" />
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.Filename)').StartsWith('ComputeSharp.D2D1.'))" />
+    </ItemGroup>
+  </Target>
+</Project>

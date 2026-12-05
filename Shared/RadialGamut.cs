@@ -8,15 +8,15 @@ namespace PerceptualColor;
 // bisection. Channel extrema still bracket the first exit, including blue reentry.
 internal static class RadialGamut
 {
-    public static float Boundary(float L, float2 direction, float requested)
+    public static float Boundary(float L, float2 direction, float requested, int displayP3)
     {
         if (L <= 0 || L >= 1) return 0;
         float3 slopes = new(.3963377774f * direction.X + .2158037573f * direction.Y,
             -.1055613458f * direction.X - .0638541728f * direction.Y,
             -.0894841775f * direction.X - 1.2914855480f * direction.Y);
-        float3 cubic = Mix(slopes * slopes * slopes);
-        float3 quadratic = 3 * L * Mix(slopes * slopes);
-        float3 linear = 3 * L * L * Mix(slopes);
+        float3 cubic = ToTarget(Mix(slopes * slopes * slopes), displayP3);
+        float3 quadratic = 3 * L * ToTarget(Mix(slopes * slopes), displayP3);
+        float3 linear = 3 * L * L * ToTarget(Mix(slopes), displayP3);
         float constant = L * L * L;
         float high = Hlsl.Min(.5f, requested);
         high = BoundAtExtrema(cubic.X, quadratic.X, linear.X, constant, high);

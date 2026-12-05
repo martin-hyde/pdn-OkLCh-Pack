@@ -23,8 +23,8 @@ internal static partial class HostChecks
         var category = Attribute.GetCustomAttribute(typeof(LightnessContrastEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Adjustments registration");
         Check(new PluginSupportInfo().Version == typeof(LightnessContrastEffect).Assembly.GetName().Version, "Metadata version");
-        CheckTiles(); CheckDialog(output);
-        Console.WriteLine($"PASS: {count:N0} host checks: registration, icon, immutable tokens, mode recall, numeric limits, slider synchronization, reset, preview, OK/Cancel, repeat, tile regions/strides, source immutability, profiles, alpha, cancellation. Saved dialog previews.");
+        CheckDialog(output);
+        Console.WriteLine($"PASS: {count:N0} host checks: registration, icon, immutable tokens, mode recall, numeric limits, slider synchronization, reset, preview, OK/Cancel, repeat. Saved dialog previews.");
         return 0;
     }
     private static IEnumerable<Control> Descendants(Control parent)

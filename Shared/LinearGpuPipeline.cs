@@ -14,11 +14,20 @@ internal sealed class LinearGpuPipeline : IDisposable
 {
     private IDeviceEffect? shader;
     private bool rawWorkingSpace;
+    internal int DisplayP3 { get; private set; }
+
+    internal static bool UsesDisplayP3(IEffectEnvironment environment, IImagingFactory imaging)
+    {
+        using var p3 = imaging.CreateColorContext(KnownColorSpace.DisplayP3);
+        return environment.Document.PixelFormat == PixelFormats.Bgra32 && environment.Document.ColorContext.Equals(p3);
+    }
+
     internal IDeviceEffect Shader => shader ?? throw new InvalidOperationException("No active shader.");
 
     internal void Configure(IGpuImageEffectRenderInfo info, IEffectEnvironment environment, IImagingFactory imaging)
     {
         rawWorkingSpace = !UsesAutomaticScRgb(environment.Document.PixelFormat, environment.Document.ColorContext, imaging);
+        DisplayP3 = UsesDisplayP3(environment, imaging) ? 1 : 0;
         info.ColorContext = rawWorkingSpace ? GpuEffectColorContext.WorkingSpace : GpuEffectColorContext.ScRgb;
         info.InputAlphaMode = info.OutputAlphaMode = GpuEffectAlphaMode.Straight;
     }

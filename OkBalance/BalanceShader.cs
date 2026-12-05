@@ -13,8 +13,10 @@ internal readonly partial struct BalanceShader : ID2D1PixelShader
     private readonly float3 shadow, midtone, highlight;
     private readonly float p, q, inverseWidth;
     private readonly int identity;
-    public BalanceShader(BalanceSettings settings)
+    private readonly int displayP3;
+    public BalanceShader(BalanceSettings settings, int displayP3 = 0)
     {
+        this.displayP3 = displayP3;
         var s = settings.Validated();
         shadow = new((float)(s.Shadow.Lightness * s.Strength), (float)(s.Shadow.A * s.Strength), (float)(s.Shadow.B * s.Strength));
         midtone = new((float)(s.Midtone.Lightness * s.Strength), (float)(s.Midtone.A * s.Strength), (float)(s.Midtone.B * s.Strength));
@@ -33,6 +35,6 @@ internal readonly partial struct BalanceShader : ID2D1PixelShader
         a = a * a * (3 - 2 * a); b = b * b * (3 - 2 * b);
         float3 target = lab + (1 - a) * shadow + (a - b) * midtone + b * highlight;
         target.X = Hlsl.Saturate(target.X);
-        return new(MapLab(target), pixel.W);
+        return new(MapLab(target, displayP3), pixel.W);
     }
 }
