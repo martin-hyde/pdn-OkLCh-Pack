@@ -25,7 +25,7 @@ internal sealed class BalanceDialog : EffectConfigForm<BalanceEffect, BalanceTok
     internal BalanceDialog()
     {
         Text = "okBalance"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new(760, 550); MinimumSize = new(700, 490);
+        ClientSize = new(760, 550); MinimumSize = new(700, 490);
         Padding = new(16); ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; MinimizeBox = false;
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = new(0) };
         root.RowStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.AutoSize));

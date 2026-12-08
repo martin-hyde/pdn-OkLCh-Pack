@@ -19,14 +19,16 @@ internal sealed class OkBWDialog : EffectConfigForm<OkBWEffect, OkBWToken>
     internal OkBWDialog()
     {
         Text = "okB&W"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new(680, 690); MinimumSize = new(570, 640);
+        ClientSize = new(680, 690); MinimumSize = new(570, 360);
         Padding = new(16); ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false; MaximizeBox = false;
         filter.Items.AddRange(["None", "Yellow", "Orange", "Red", "Green", "Blue", "Custom"]);
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = new(0) };
+        root.ColumnStyles.Add(new(SizeType.Percent, 100));
         root.RowStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.AutoSize));
         var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, Margin = new(0) };
         var content = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Top, ColumnCount = 1, Margin = new(0), GrowStyle = TableLayoutPanelGrowStyle.AddRows };
+        content.ColumnStyles.Add(new(SizeType.Percent, 100));
         content.Controls.Add(Header());
         content.Controls.Add(Label("Original colors")); content.Controls.Add(originalStrip);
         content.Controls.Add(Label("Monochrome result")); content.Controls.Add(resultStrip);
@@ -56,7 +58,7 @@ internal sealed class OkBWDialog : EffectConfigForm<OkBWEffect, OkBWToken>
     {
         bool global = index is 0 or 1;
         var row = new TableLayoutPanel { AutoSize = true, Dock = DockStyle.Fill, ColumnCount = 3, RowCount = global ? 2 : 1, Margin = new(0), GrowStyle = TableLayoutPanelGrowStyle.FixedSize };
-        row.ColumnStyles.Add(new(SizeType.Absolute, index == 10 ? 128 : 84)); row.ColumnStyles.Add(new(SizeType.Percent, 100)); row.ColumnStyles.Add(new(SizeType.Absolute, 80));
+        row.ColumnStyles.Add(new(SizeType.AutoSize)); row.ColumnStyles.Add(new(SizeType.Percent, 100)); row.ColumnStyles.Add(new(SizeType.AutoSize));
         Control label;
         if (hue < 0) label = Label(name);
         else
@@ -66,6 +68,9 @@ internal sealed class OkBWDialog : EffectConfigForm<OkBWEffect, OkBWToken>
             labelPanel.Controls.Add(new HueDot(hue) { Size = new(12, 12), Anchor = AnchorStyles.Left, Margin = new(0), AccessibleName = HueAnchors.Name(hue) + " source color" }, 0, 0);
             labelPanel.Controls.Add(Label(HueAnchors.Name(hue)), 1, 0); label = labelPanel;
         }
+        // Keep hue sliders aligned while letting the column grow if its
+        // labels need more room at the current DPI or font size.
+        if (!global) label.MinimumSize = new Size(index == 10 ? 128 : 84, 0);
         var slider = sliders[index] = new ToneSlider(-100, 100) { Dock = DockStyle.Fill, Height = 26, Margin = new(0, global ? 2 : 0, global ? 0 : 5, global ? 7 : 0), AccessibleName = name + " slider" };
         var number = numbers[index] = new FluentNumberBox() { Minimum = -100, Maximum = 100, Increment = 1, DecimalPlaces = 0, Width = 80, TextAlign = HorizontalAlignment.Right, Anchor = AnchorStyles.Right, Margin = new(0), AccessibleName = name };
         row.Controls.Add(label, 0, 0); row.Controls.Add(number, 2, 0);
@@ -121,7 +126,19 @@ internal sealed class OkBWDialog : EffectConfigForm<OkBWEffect, OkBWToken>
     protected override EffectConfigToken OnCreateInitialToken() => new OkBWToken();
     protected override void OnUpdateTokenFromDialog(OkBWToken token) => token.Settings = settings;
     protected override void OnUpdateDialogFromToken(OkBWToken token) { settings = token.Settings.Validated(); Sync(); }
-    protected override void OnLoaded() { base.OnLoaded(); loaded = true; }
+    private void FitWorkingArea()
+    {
+        int maximum = Screen.FromControl(this).WorkingArea.Height;
+        if (Height > maximum)
+            Height = maximum;
+    }
+
+    protected override void OnLoaded() { base.OnLoaded(); loaded = true; FitWorkingArea(); }
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        if (loaded) FitWorkingArea();
+    }
     protected override void OnDispose(bool disposing)
     { if (disposing) { previewTimer.Dispose(); tooltips.Dispose(); } base.OnDispose(disposing); }
 }

@@ -38,7 +38,7 @@ internal sealed class CurvesDialog : EffectConfigForm<CurvesEffect, CurvesToken>
         image = analysis;
         this.presetDirectory = presetDirectory ?? Path.Combine(System.Environment.GetFolderPath(System.Environment.SpecialFolder.LocalApplicationData), "okCurves", "Presets");
         Text = "okCurves"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new(500, 730); MinimumSize = new(450, 630);
+        ClientSize = new(500, 730); MinimumSize = new(450, 630);
         ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; MinimizeBox = false;
         Padding = new(16);
         BuildLayout();

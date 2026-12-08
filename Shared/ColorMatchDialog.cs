@@ -62,8 +62,6 @@ internal abstract class ColorMatchDialog<TEffect, TToken> : EffectConfigForm<TEf
         Text = title;
         this.canReplace = canReplace;
         FluentDesign.Initialize(this);
-        AutoScaleDimensions = new(96, 96);
-        AutoScaleMode = AutoScaleMode.Dpi;
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = MaximizeBox = ShowInTaskbar = false;

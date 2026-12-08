@@ -23,6 +23,8 @@ internal static partial class HostChecks
         var category = Attribute.GetCustomAttribute(typeof(LightnessContrastEffect), typeof(EffectCategoryAttribute)) as EffectCategoryAttribute;
         Check(category?.Category == EffectCategory.Adjustment, "Adjustments registration");
         Check(new PluginSupportInfo().Version == typeof(LightnessContrastEffect).Assembly.GetName().Version, "Metadata version");
+        FluentUiChecks.CheckScaledLayout(() => new LightnessContrastDialog(), scrollable: false,
+            extraMode: dialog => Descendants(dialog).OfType<ComboBox>().Single().SelectedIndex = 1);
         CheckDialog(output);
         Console.WriteLine($"PASS: {count:N0} host checks: registration, icon, immutable tokens, mode recall, numeric limits, slider synchronization, reset, preview, OK/Cancel, repeat. Saved dialog previews.");
         return 0;

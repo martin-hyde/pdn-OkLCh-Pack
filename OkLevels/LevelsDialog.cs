@@ -54,7 +54,7 @@ internal sealed class LevelsDialog : EffectConfigForm<OkLevelsEffect, LevelsToke
     {
         image = analysisFixture = analysis;
         Text = "okLevels"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
         ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent;
         Padding = new(16);

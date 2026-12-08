@@ -21,6 +21,11 @@ internal static class FluentDesign
                 // Compact icon buttons retain their column width.
                 button.MinimumSize = new(0, button.Width <= 34 ? 26 : 30);
                 button.UseVisualStyleBackColor = true;
+                if (button == dialog.AcceptButton || button == dialog.CancelButton)
+                {
+                    button.AutoSize = true;
+                    button.AutoSizeMode = AutoSizeMode.GrowOnly;
+                }
             }
             else if (control is ComboBox combo)
             {
@@ -32,6 +37,11 @@ internal static class FluentDesign
             else if (control is FluentNumberBox number)
                 number.SizeToRange();
         }
+        // All dialog dimensions are authored at 96 DPI. Establish the baseline
+        // after the layout tree exists so WinForms scales the form and its
+        // table rows/columns together, including on a high-DPI first launch.
+        dialog.AutoScaleMode = AutoScaleMode.Dpi;
+        dialog.AutoScaleDimensions = new SizeF(96, 96);
         dialog.ResumeLayout(true);
     }
 
@@ -90,7 +100,9 @@ internal class FluentNumberBox : NumericUpDown
         string format = "F" + DecimalPlaces;
         int textWidth = Math.Max(TextRenderer.MeasureText(Minimum.ToString(format), Font).Width,
             TextRenderer.MeasureText(Maximum.ToString(format), Font).Width);
-        Width = Math.Max((int)(60 * DeviceDpi / 96f), textWidth + (int)(22 * DeviceDpi / 96f));
+        // Apply runs before the layout's 96-DPI bounds are scaled.
+        int logicalTextWidth = (int)Math.Ceiling(textWidth * 96d / DeviceDpi);
+        Width = Math.Max(60, logicalTextWidth + 22);
     }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)

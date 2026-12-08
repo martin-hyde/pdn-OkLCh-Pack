@@ -1,4 +1,4 @@
-okBalance 3.0.0
+okBalance 3.0.1
 
 okBalance is included in the six-plugin OkLCh Pack .7z archive.
 Follow Install.txt at the root of that archive: close paint.net, copy the

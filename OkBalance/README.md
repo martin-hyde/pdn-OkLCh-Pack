@@ -1,6 +1,6 @@
 # okBalance
 
-Version 3.0.0 uses the shared linear-scRGB GPU pipeline. See the pack README for the color handling and validation limits.
+Version 3.0.1 uses the shared linear-scRGB GPU pipeline. See the pack README for the color handling and validation limits.
 
 Three-way Oklab color balance for paint.net 5.2 or newer on Windows x64.
 
@@ -12,7 +12,7 @@ Tint **shadows**, **midtones**, and **highlights** independently using three col
 
 Close paint.net. Copy `okBalance.dll` into the existing `Effects/OkLCh-Pack` folder, then restart paint.net and open **Adjustments → okBalance**. No extra runtime DLLs or .NET SDK are needed. The logo is embedded.
 
-The eight-plugin **3.0.0** `.7z` pack includes okBalance.
+The eight-plugin **3.0.1** `.7z` pack includes okBalance.
 
 ## Controls
 

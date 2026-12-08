@@ -33,6 +33,86 @@ internal static class FluentUiChecks
             Require(numeric is FluentNumberBox, "A numeric field is missing keyboard wrapping.");
     }
 
+    // Exercise WinForms' autoscaling without changing the operator's monitor
+    // settings. Explicitly scale the font to mimic text on the target monitor.
+    internal static void CheckScaledLayout(Func<Form> create, bool scrollable, Action<Form>? extraMode = null)
+    {
+        foreach (float factor in new[] { 1.5f, 2f })
+        {
+            using var dialog = create();
+            dialog.Opacity = 0;
+            dialog.Show();
+            var dpi = dialog.CurrentAutoScaleDimensions;
+            using var scaledFont = new Font(dialog.Font.FontFamily, dialog.Font.SizeInPoints * factor, dialog.Font.Style);
+            dialog.SuspendLayout();
+            dialog.AutoScaleDimensions = new SizeF(dpi.Width / factor, dpi.Height / factor);
+            dialog.PerformAutoScale();
+            dialog.Font = scaledFont;
+            dialog.ResumeLayout(true);
+            Application.DoEvents();
+
+            CheckVisibleContent();
+            extraMode?.Invoke(dialog);
+            dialog.PerformLayout();
+            Application.DoEvents();
+            CheckVisibleContent();
+            if (scrollable)
+            {
+                var last = Descendants(dialog).OfType<NumericUpDown>().Last();
+                var viewport = Descendants(dialog).OfType<Panel>().Single(p => p.AutoScroll);
+                viewport.ScrollControlIntoView(last);
+                CheckClipping(last, false);
+            }
+            Console.WriteLine($"PASS: {dialog.Text} at simulated {factor:P0} scaling (host DPI {dialog.DeviceDpi}).");
+            dialog.Close();
+
+            void CheckVisibleContent()
+            {
+                foreach (var control in Descendants(dialog).Where(c => c.Visible))
+                {
+                    if (control is Label { AutoSize: true, Text.Length: > 0 } label)
+                    {
+                        var textSize = label.GetPreferredSize(Size.Empty);
+                        Require(label.Width >= textSize.Width && label.Height >= textSize.Height,
+                            $"{dialog.Text}: label '{label.Text}' is too small at {factor:P0}.");
+                        CheckClipping(label, scrollable);
+                    }
+                    else if (control is Button button && (button == dialog.AcceptButton || button == dialog.CancelButton))
+                    {
+                        Require(button.Width >= button.GetPreferredSize(Size.Empty).Width,
+                            $"{dialog.Text}: button '{button.Text}' is too narrow at {factor:P0}.");
+                        CheckClipping(button, false);
+                    }
+                    else if (control is NumericUpDown or ComboBox)
+                    {
+                        Require(control.Height >= control.PreferredSize.Height,
+                            $"{dialog.Text}: editor '{control.AccessibleName}' is too short at {factor:P0}.");
+                        CheckClipping(control, scrollable);
+                    }
+                    else if (control.AccessibleName?.EndsWith(" slider", StringComparison.Ordinal) == true)
+                    {
+                        Require(control.Width > 0 && control.Height > 0, $"{dialog.Text}: slider has no room at {factor:P0}.");
+                        CheckClipping(control, scrollable);
+                    }
+                }
+            }
+
+            void CheckClipping(Control control, bool allowVerticalScroll)
+            {
+                var bounds = control.RectangleToScreen(control.ClientRectangle);
+                for (Control? parent = control.Parent; parent is not null; parent = parent.Parent)
+                {
+                    var area = parent.RectangleToScreen(parent.ClientRectangle);
+                    bool scrollBoundary = allowVerticalScroll && parent is ScrollableControl { AutoScroll: true };
+                    Require(bounds.Left >= area.Left && bounds.Right <= area.Right &&
+                        (scrollBoundary || (bounds.Top >= area.Top && bounds.Bottom <= area.Bottom)),
+                        $"{dialog.Text}: '{control.AccessibleName ?? control.Text}' is clipped at {factor:P0} by {parent.GetType().Name}. Bounds {bounds}, parent {area}.");
+                    if (scrollBoundary) break;
+                }
+            }
+        }
+    }
+
     internal static void Run()
     {
         if (Environment.GetEnvironmentVariable("OKLCH_BUNDLED_CHECK") == "1" &&

@@ -30,7 +30,7 @@ internal sealed class ChromaDialog : EffectConfigForm<ChromaHueEffect, ChromaTok
     {
         image = analysis;
         Text = "Chroma / Hue"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        AutoSize = true; AutoSizeMode = AutoSizeMode.GrowAndShrink;
         FormBorderStyle = FormBorderStyle.FixedDialog; MaximizeBox = false; MinimizeBox = false;
         ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent; Padding = new(16);
         BuildLayout();

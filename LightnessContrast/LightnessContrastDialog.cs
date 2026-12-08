@@ -15,19 +15,22 @@ internal sealed class LightnessContrastDialog : EffectConfigForm<LightnessContra
     private readonly ToneSlider contrastSlider = new(-100, 100) { Dock = DockStyle.Fill, AccessibleName = "Contrast slider" };
     private readonly ToolTip tooltips = new();
     private readonly System.Windows.Forms.Timer previewTimer = new() { Interval = 50 };
+    private readonly TableLayoutPanel rows;
+    private readonly TableLayoutPanel footer;
     private bool syncing, loaded;
 
     internal LightnessContrastDialog()
     {
         Text = "Lightness / Contrast"; FluentDesign.Initialize(this);
-        AutoScaleMode = AutoScaleMode.Dpi; ClientSize = new(520, 205); MinimumSize = new(460, 240);
+        ClientSize = new(520, 205); MinimumSize = new(460, 240);
         Padding = new(16); ShowInTaskbar = false; StartPosition = FormStartPosition.CenterParent;
         MinimizeBox = false; MaximizeBox = false;
         mode.Items.AddRange(["Oklab lightness", "Relative luminance"]);
         var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Margin = new(0) };
+        root.ColumnStyles.Add(new(SizeType.Percent, 100));
         root.RowStyles.Add(new(SizeType.Percent, 100)); root.RowStyles.Add(new(SizeType.AutoSize));
-        var rows = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3, RowCount = 3, Margin = new(0) };
-        rows.ColumnStyles.Add(new(SizeType.Absolute, 112)); rows.ColumnStyles.Add(new(SizeType.Percent, 100)); rows.ColumnStyles.Add(new(SizeType.AutoSize));
+        rows = new TableLayoutPanel { Dock = DockStyle.Top, AutoSize = true, ColumnCount = 3, RowCount = 3, Margin = new(0) };
+        rows.ColumnStyles.Add(new(SizeType.AutoSize)); rows.ColumnStyles.Add(new(SizeType.Percent, 100)); rows.ColumnStyles.Add(new(SizeType.AutoSize));
         rows.Controls.Add(new Label { Text = "Mode", AutoSize = true, Anchor = AnchorStyles.Left }, 0, 0);
         rows.Controls.Add(mode, 1, 0); rows.SetColumnSpan(mode, 2);
         rows.Controls.Add(brightnessLabel, 0, 1);
@@ -38,7 +41,7 @@ internal sealed class LightnessContrastDialog : EffectConfigForm<LightnessContra
         contrastSlider.Height = 32; contrastSlider.Margin = new(0, 7, 5, 3);
         rows.Controls.Add(contrastSlider, 1, 2); rows.Controls.Add(contrast, 2, 2); contrast.AccessibleName = "Contrast";
         root.Controls.Add(rows, 0, 0);
-        var footer = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, Margin = new(0, 12, 0, 0) };
+        footer = new TableLayoutPanel { Dock = DockStyle.Fill, AutoSize = true, ColumnCount = 4, Margin = new(0, 12, 0, 0) };
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.Percent, 100));
         footer.ColumnStyles.Add(new(SizeType.AutoSize)); footer.ColumnStyles.Add(new(SizeType.AutoSize));
         var reset = new FluentButton { Text = "Reset", AutoSize = true };
@@ -94,7 +97,23 @@ internal sealed class LightnessContrastDialog : EffectConfigForm<LightnessContra
     protected override EffectConfigToken OnCreateInitialToken() => new LightnessContrastToken();
     protected override void OnUpdateTokenFromDialog(LightnessContrastToken token) => token.Settings = settings;
     protected override void OnUpdateDialogFromToken(LightnessContrastToken token) { settings = token.Settings.Validated(); Sync(); }
-    protected override void OnLoaded() { base.OnLoaded(); loaded = true; }
+    private void FitContent()
+    {
+        int width = ClientSize.Width - Padding.Horizontal;
+        if (width <= 0) return;
+        var available = new Size(width, 0);
+        int height = Padding.Vertical + rows.GetPreferredSize(available).Height +
+            footer.GetPreferredSize(available).Height + footer.Margin.Vertical;
+        if (ClientSize.Height < height)
+            ClientSize = new Size(ClientSize.Width, height);
+    }
+
+    protected override void OnLoaded() { base.OnLoaded(); loaded = true; FitContent(); }
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        if (loaded) FitContent();
+    }
     protected override void OnDispose(bool disposing)
     { if (disposing) { previewTimer.Dispose(); tooltips.Dispose(); } base.OnDispose(disposing); }
 }

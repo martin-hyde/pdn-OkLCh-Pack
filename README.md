@@ -18,7 +18,7 @@ Eight perceptual color adjustments for paint.net.
 
 ![okReplace](OkReplace/okReplace.png) **[okReplace](OkReplace/README.md)** recolors a matched range while preserving source alpha, with relative, exact, and lightness-preserving modes.
 
-Version **3.0.0** includes eight adjustments. It adds okTransparency and okReplace and moves the whole pack onto a shared linear scRGB GPU pipeline. The dialogs share Fluent-style buttons, compact number boxes, typography, and circular slider thumbs while retaining paint.net's dialog framework and theme. Arrow keys wrap bounded numeric fields and sliders between their usable limits: stepping down from −180° in Chroma / Hue goes to +180°. Home/End select slider endpoints; typed values, spinner buttons, and mouse dragging retain their normal limits. Spatial graph and wheel navigation remains constrained to the graph or wheel.
+Version **3.0.1** includes eight adjustments. It adds okTransparency and okReplace and moves the whole pack onto a shared linear scRGB GPU pipeline. The dialogs share Fluent-style buttons, compact number boxes, typography, and circular slider thumbs while retaining paint.net's dialog framework and theme. Arrow keys wrap bounded numeric fields and sliders between their usable limits: stepping down from −180° in Chroma / Hue goes to +180°. Home/End select slider endpoints; typed values, spinner buttons, and mouse dragging retain their normal limits. Spatial graph and wheel navigation remains constrained to the graph or wheel.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ No .NET SDK or separate ComputeSharp installation is needed to use the plugins.
 
 ## Installation
 
-1. Download [OkLCh-Pack-v3.0.0-win-x64.7z](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases/download/v3.0.0/OkLCh-Pack-v3.0.0-win-x64.7z).
+1. Download [OkLCh-Pack-v3.0.1-win-x64.7z](https://github.com/martin-hyde/pdn-OkLCh-Pack/releases/download/v3.0.1/OkLCh-Pack-v3.0.1-win-x64.7z).
 2. Close paint.net and extract the archive with 7-Zip.
 3. Copy the **OkLCh-Pack** folder into paint.net's **Effects** folder, usually `C:\Program Files\paint.net\Effects`. The classic installation also supports `Documents\paint.net App Files\Effects` without administrator access.
 4. Restart paint.net. All eight effects appear in the **Adjustments** menu.
